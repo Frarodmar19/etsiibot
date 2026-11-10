@@ -1,0 +1,7 @@
+.tablero-estado.json
+.env
+*.env
+!.env.example
+local/.env
+__pycache__/
+.vagrant/
