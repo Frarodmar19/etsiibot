@@ -39,9 +39,9 @@ Despliegue de **n8n** distribuido y tolerante a fallos sobre un clúster **K3s**
 | R2 · Bot de Telegram | Gonzalo Gutierrez Garamendi |
 | R3 · Monitorización | Ricardo Guisado Arenas |
 | R4 · Operaciones | Rafael Guil Valero |
-| R5 · Pruebas y demo | |
-| R6 · Coordinación de la memoria | |
-| R7 · Contenidos de la memoria | |
-| R8 · Presentación y vídeo | |
+| R5 · Pruebas y demo | Alfonso Peñas Calonge |
+| R6 · Coordinación de la memoria | Lourdes Oriana Torres Gómez |
+| R7 · Contenidos de la memoria | Irene Romero de la Cruz |
+| R8 · Presentación y vídeo | Haoxue Fan |
 
 > Las instrucciones de despliegue se añadirán aquí en la tarea T43.
