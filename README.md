@@ -36,10 +36,10 @@ Despliegue de **n8n** distribuido y tolerante a fallos sobre un clúster **K3s**
 | Rol | Responsable |
 |---|---|
 | R1 · Núcleo técnico | Francisco Javier Rodríguez Martín |
-| R2 · Bot de Telegram | |
+| R2 · Bot de Telegram | Gonzalo Gutierrez Garamendi |
 | R3 · Monitorización | Ricardo Guisado Arenas |
 | R4 · Operaciones | Rafael Guil Valero |
-| R5 · Pruebas y demo | Gonzalo Gutierrez Garamendi |
+| R5 · Pruebas y demo | |
 | R6 · Coordinación de la memoria | |
 | R7 · Contenidos de la memoria | |
 | R8 · Presentación y vídeo | |
