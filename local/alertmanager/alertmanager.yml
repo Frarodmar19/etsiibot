@@ -11,7 +11,8 @@ route:
 receivers:
 - name: 'telegram-bot'
   telegram_configs:
-  - bot_token: '9126722677:AAGcLxdNhc5awezRBRL9l4qgdy9M9IF2Rvk'
-    chat_id: 8627308610
+  - bot_token_file: /etc/alertmanager/secretos/bot_token
+    chat_id: -5427329643
     parse_mode: 'HTML'
-    message: '<b>¡Alerta en TSIIBot!</b> {{ .CommonLabels.alertname }}'
+    send_resolved: true
+    message: '<b>{{ if eq .Status "firing" }}🔴 Alerta{{ else }}✅ Resuelto{{ end }} en ETSIIBot</b>: {{ .CommonLabels.alertname }}'

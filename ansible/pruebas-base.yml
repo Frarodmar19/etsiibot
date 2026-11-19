@@ -1,0 +1,5 @@
+- name: Probar el rol base
+  hosts: all
+  become: true
+  roles:
+    - base
