@@ -1,0 +1,26 @@
+all:
+  vars:
+    ansible_user: ubuntu
+  children:
+    servidores:
+      hosts:
+        nodo-1:
+          ansible_host: 192.168.120.67
+          rol_nodo: control
+        nodo-2:
+          ansible_host: 192.168.120.70
+          rol_nodo: datos
+        nodo-3:
+          ansible_host: 192.168.120.74
+          rol_nodo: datos
+    agentes:
+      hosts:
+        nodo-4:
+          ansible_host: 192.168.120.78
+          rol_nodo: workers
+        nodo-5:
+          ansible_host: 192.168.120.82
+          rol_nodo: workers
+        nodo-6:
+          ansible_host: 192.168.120.86
+          rol_nodo: monitorizacion
