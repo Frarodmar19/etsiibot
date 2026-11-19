@@ -1,0 +1,10 @@
+groups:
+  - name: tsiibot-alertas-produccion
+    rules:
+      - alert: InstanciaCaida
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "La instancia {{ $labels.instance }} de TSIIBot ha caído"
