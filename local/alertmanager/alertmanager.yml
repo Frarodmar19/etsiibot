@@ -9,10 +9,10 @@ route:
   receiver: 'telegram-bot'
 
 receivers:
-- name: 'telegram-bot'
-  telegram_configs:
-  - bot_token_file: /etc/alertmanager/secretos/bot_token
-    chat_id: -5427329643
-    parse_mode: 'HTML'
-    send_resolved: true
-    message: '<b>{{ if eq .Status "firing" }}🔴 Alerta{{ else }}✅ Resuelto{{ end }} en ETSIIBot</b>: {{ .CommonLabels.alertname }}'
+  - name: 'telegram-bot'
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/secretos/bot_token
+        chat_id: -5524934520
+        parse_mode: 'HTML'
+        send_resolved: true
+        message: '<b>{{ if eq .Status "firing" }}🔴 Alerta{{ else }}✅ Resuelto{{ end }} en ETSIIBot</b>: {{ .CommonLabels.alertname }}'

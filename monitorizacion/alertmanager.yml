@@ -1,0 +1,18 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ['alertname']
+  group_wait: 5s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'telegram-bot'
+
+receivers:
+  - name: 'telegram-bot'
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/secretos/bot_token
+        chat_id: -5524934520
+        parse_mode: 'HTML'
+        send_resolved: true
+        message: '<b>{{ if eq .Status "firing" }}🔴 Alerta{{ else }}✅ Resuelto{{ end }} en ETSIIBot</b>: {{ .CommonLabels.alertname }}'
