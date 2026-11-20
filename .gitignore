@@ -6,3 +6,4 @@ local/.env
 __pycache__/
 .vagrant/
 local/secretos/
+local/alertmanager/secretos/
