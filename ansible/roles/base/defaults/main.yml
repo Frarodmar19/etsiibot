@@ -1,0 +1,14 @@
+---
+
+base_zona_horaria: "Europe/Madrid"
+
+base_paquetes:
+  - curl
+  - ca-certificates
+  - git
+  - vim
+  - htop
+  - jq
+  - chrony
+  - open-iscsi   # requisito de Longhorn
+  - nfs-common   # requisito de Longhorn
