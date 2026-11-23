@@ -1,0 +1,6 @@
+---
+- name: Reiniciar multipathd
+  ansible.builtin.service:
+    name: multipathd
+    state: restarted
+  when: "'multipathd.service' in ansible_facts.services"

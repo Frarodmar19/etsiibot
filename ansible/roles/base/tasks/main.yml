@@ -1,0 +1,76 @@
+---
+- name: Actualizar la caché de apt
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Instalar las actualizaciones pendientes, incluidas las de seguridad
+  ansible.builtin.apt:
+    upgrade: safe
+
+- name: Instalar paquetes base
+  ansible.builtin.apt:
+    name: "{{ base_paquetes }}"
+    state: present
+
+- name: Configurar la zona horaria
+  community.general.timezone:
+    name: "{{ base_zona_horaria }}"
+
+- name: Habilitar y arrancar chrony
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true
+
+- name: Desactivar la swap ahora
+  ansible.builtin.command: swapoff -a
+  when: ansible_facts['swaptotal_mb'] > 0
+
+- name: Quitar la swap de /etc/fstab para que no vuelva al reiniciar
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^[^#].*\sswap\s'
+    state: absent
+
+- name: Habilitar y arrancar iscsid
+  ansible.builtin.service:
+    name: iscsid
+    state: started
+    enabled: true
+
+- name: Cargar el módulo iscsi_tcp
+  community.general.modprobe:
+    name: iscsi_tcp
+    state: present
+
+- name: Cargar iscsi_tcp también al arrancar
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/iscsi.conf
+    content: "iscsi_tcp\n"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Comprobar qué servicios hay en la máquina
+  ansible.builtin.service_facts:
+
+- name: Evitar que multipath capture los discos de Longhorn
+  ansible.builtin.blockinfile:
+    path: /etc/multipath.conf
+    create: true
+    mode: "0644"
+    block: |
+      blacklist {
+          devnode "^sd[a-z0-9]+"
+      }
+  notify: Reiniciar multipathd
+
+
+- name: Añadir todos los nodos del inventario a /etc/hosts
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '\s{{ item }}$'
+    line: "{{ hostvars[item].ansible_host }} {{ item }}"
+  loop: "{{ groups['all'] }}"
+  when: hostvars[item].ansible_host is defined
