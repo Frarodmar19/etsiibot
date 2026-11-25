@@ -1,0 +1,261 @@
+{
+  "name": "receptor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -448,
+        0
+      ],
+      "id": "53ea5f30-dc5e-4432-ac85-842d98f01e8d",
+      "name": "Cada 5 segundos"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst datos = $getWorkflowStaticData('global');\nreturn [{ json: { offset: datos.offset ?? 0 } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        0
+      ],
+      "id": "1c2c6bf4-51a2-47af-bcc2-14827710b4f2",
+      "name": "Leer offset"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/getUpdates",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "offset",
+              "value": "={{ $json.offset }}"
+            },
+            {
+              "name": "timeout",
+              "value": "0"
+            },
+            {
+              "name": "allowed_updates",
+              "value": "[\"message\"]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "b9744d85-8f93-4872-8dda-a81344f49bf8",
+      "name": "Leer mensajes"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst datos = $getWorkflowStaticData('global');\nconst actualizaciones = $input.first().json.result ?? [];\nif (actualizaciones.length) datos.offset = actualizaciones.at(-1).update_id + 1;\nreturn actualizaciones\n  .filter(u => u.message?.text?.startsWith('/'))\n  .map(u => {\n    const [comando, ...argumentos] = u.message.text.trim().split(/\\s+/);\n    return {\n      json: {\n        comando: comando.split('@')[0].toLowerCase(),\n        argumentos,\n        chat_id: u.message.chat.id,\n        usuario: u.message.from?.first_name ?? '',\n      },\n    };\n  });"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        0
+      ],
+      "id": "54cb65dc-23a8-42a6-b551-f1a8b2cb2a7d",
+      "name": "Extraer comandos"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.comando }}",
+                    "rightValue": "/entregas",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "00fa306a-8f97-4e53-a606-ed7802793575"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "80320c26-c9ef-4150-907c-ba1603ee9e41",
+      "name": "Repartir por comando"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "g4nRolFwVC8d9lyn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/g4nRolFwVC8d9lyn",
+          "cachedResultName": "entregas"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "f76aa92b-6dd5-4422-b237-e711273bfa78",
+      "name": "Llamar a entregas"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "2nV9cM3kR7ocLOIx",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/2nV9cM3kR7ocLOIx",
+          "cachedResultName": "ayuda"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        96
+      ],
+      "id": "a5ff34b9-89d0-47d0-a0be-60a4f6e4033d",
+      "name": "Llamar a ayuda"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cada 5 segundos": {
+      "main": [
+        [
+          {
+            "node": "Leer offset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer offset": {
+      "main": [
+        [
+          {
+            "node": "Leer mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer mensajes": {
+      "main": [
+        [
+          {
+            "node": "Extraer comandos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer comandos": {
+      "main": [
+        [
+          {
+            "node": "Repartir por comando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repartir por comando": {
+      "main": [
+        [
+          {
+            "node": "Llamar a entregas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Llamar a ayuda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "02c458b2-ac55-4e44-92ce-f18a4b5a1924",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"
+  },
+  "nodeGroups": [],
+  "id": "RCaUammrpToJDS1q",
+  "tags": []
+}
