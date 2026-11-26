@@ -1,0 +1,152 @@
+{
+  "name": "estado",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst consultas = {\n  nodos: 'sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})',\n  workers: 'sum(kube_deployment_status_replicas_available{deployment=\"n8n-worker\"})',\n  cola: 'sum(n8n_scaling_mode_queue_jobs_waiting)',\n  fallos: 'sum(increase(n8n_scaling_mode_queue_jobs_failed[1h]))',\n};\nreturn Object.entries(consultas).map(([clave, query]) => ({ json: { clave, query } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        176,
+        0
+      ],
+      "id": "0927b354-3ed9-43a7-a427-b5a4419aa7a5",
+      "name": "Consultas"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        16,
+        0
+      ],
+      "id": "27e148c9-e08b-43c1-ae36-75612eb949ca",
+      "name": "Entrada"
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.PROMETHEUS_URL }}/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.query }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        320,
+        0
+      ],
+      "id": "cca523de-8f9c-4015-8047-0ae450a99f0f",
+      "name": "Preguntar a Prometheus",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst claves = $('Consultas').all().map(i => i.json.clave);\nconst v = {};\n$input.all().forEach((item, i) => {\n  const valor = item.json.data?.result?.[0]?.value?.[1];\n  v[claves[i]] = valor === undefined ? 'n/d' : Math.round(Number(valor));\n});\nconst texto = [\n  '<b>🖥️ Estado del clúster</b>',\n  '',\n  `Nodos disponibles: <b>${v.nodos}</b>`,\n  `Workers de n8n: <b>${v.workers}</b>`,\n  `Trabajos en cola: <b>${v.cola}</b>`,\n  `Ejecuciones fallidas (1 h): <b>${v.fallos}</b>`,\n].join('\\n');\nreturn [{ json: { texto, chat_id: $('Entrada').first().json.chat_id } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "d4537678-d015-40f8-bef1-ee0e061325e9",
+      "name": "Formatear"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        0
+      ],
+      "id": "4abf8b97-0aad-4c8b-b88d-278c9628ff30",
+      "name": "Enviar respuesta",
+      "webhookId": "23f32597-2b7f-4d5e-af44-fe2ca1dc6a63",
+      "credentials": {
+        "telegramApi": {
+          "id": "E3S5y8cFDtGBfyAd",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Consultas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultas": {
+      "main": [
+        [
+          {
+            "node": "Preguntar a Prometheus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preguntar a Prometheus": {
+      "main": [
+        [
+          {
+            "node": "Formatear",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear": {
+      "main": [
+        [
+          {
+            "node": "Enviar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "69b39b85-c734-45a2-8769-85d8ee051bf9",
+  "meta": {
+    "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"
+  },
+  "nodeGroups": [],
+  "id": "ZfHY0Xb1AXsAgeMW",
+  "tags": []
+}
