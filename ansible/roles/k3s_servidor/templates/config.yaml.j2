@@ -1,0 +1,16 @@
+{% if inventory_hostname == groups['servidores'][0] %}
+cluster-init: true
+{% else %}
+server: https://{{ k3s_servidor_principal }}:6443
+{% endif %}
+token: {{ k3s_token }}
+node-name: {{ inventory_hostname }}
+node-ip: {{ ansible_host }}
+node-label:
+  - etsiibot/rol={{ rol_nodo }}
+tls-san:
+  - {{ ansible_host }}
+  - {{ inventory_hostname }}
+write-kubeconfig-mode: "0644"
+disable:
+  - traefik
