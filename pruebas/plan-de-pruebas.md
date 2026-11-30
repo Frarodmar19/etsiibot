@@ -3,15 +3,20 @@
 ## 1. Preparación general y herramientas de medición
 
 ## 2. Pruebas Funcionales (PF)
+
 ### PF-01 - Respuesta del comando /entregas
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que el comando entregas responde con las próximas entregras
+- **Precondiciones:** Los nodos K3s están en estado Ready y los pods principales de etsiibot están corriendo. Existen registros de entregas en la tabla correspondiente de PostgreSQL para comprobar que se consulta y formatea datos reales. Un cliente de Telegram abierto con acceso al chat del bot y la consola de nodo-1 preparada para comprobar que el trabajo pasa por la cola hacia un worker. 
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tener abierto el seguimiento de pods
+  2. Anotar la hora exacta de inicio
+  3. Abrir el chat con el bot en Telegram y enviar el comando /entregas
+  4. Esperar a la respuesta del bot y anotar la hora de llegada
+  5. Revisar el registro de la ejecución en n8n para confirmar qué nodo worker procesó la petición
+- **Resultado Esperado:** El bot responde en el chat con el listado formateado de las próximas entregas almacenadas en PostgreSQL sin errores. Y en n8n la ejecución consta completada por un n8n-worker
+- **Qué se mide:** El tiempo que tarda el bot en enviar el listado de entregas y si lo envía de forma correcta
 - **Evidencia:**
+
 ### PF-02 - Respuesta del comando /resumen
 - **Objetivo:**
 - **Precondiciones:**
@@ -22,7 +27,6 @@
 - **Qué se mide:**
 - **Evidencia:**
 
-  
 ### PF-03 - Respuesta del comando /estado
 - **Objetivo:**
 - **Precondiciones:**
@@ -33,7 +37,7 @@
 - **Qué se mide:**
 - **Evidencia:**
 
-  
+
 ### PF-04 - Envío aviso diario de entregas
 - **Objetivo:**
 - **Precondiciones:**
@@ -45,6 +49,7 @@
 - **Evidencia:**
 
 ## 3. Pruebas de Escalado (PE)
+
 ### PE-01 - Prueba de Estrés
 - **Objetivo:**
 - **Precondiciones:**
@@ -55,7 +60,7 @@
 - **Qué se mide:**
 - **Evidencia:**
 
-  ### PE-02 - Prueba de Carga k6
+### PE-02 - Prueba de Carga k6
 - **Objetivo:**
 - **Precondiciones:**
 - **Pasos:**
@@ -64,18 +69,8 @@
 - **Resultado Esperado:**
 - **Qué se mide:**
 - **Evidencia:**
-  
 
 ## 4. Pruebas de Resiliencia (PR)
- ### PR-01 - Borrado de Worker
-- **Objetivo:**
-- **Precondiciones:**
-- **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
-- **Evidencia:**
 
 ### PR-01 - Eliminación de un Worker
 - **Objetivo:**
