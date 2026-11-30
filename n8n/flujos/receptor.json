@@ -103,6 +103,56 @@
                 ],
                 "combinator": "and"
               }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7c8709ec-8f72-469e-a958-789acae30d1a",
+                    "leftValue": "={{ $json.comando }}",
+                    "rightValue": "/resumen",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Llamar a resumen"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "6ebf49a2-6340-4b4a-8a7c-f575bf48621f",
+                    "leftValue": "={{ $json.comando }}",
+                    "rightValue": "/estado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Llamar a estado"
             }
           ]
         },
@@ -136,13 +186,15 @@
           "attemptToConvertTypes": false,
           "convertFieldsToString": true
         },
-        "options": {}
+        "options": {
+          "waitForSubWorkflow": false
+        }
       },
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        448,
-        -96
+        400,
+        -224
       ],
       "id": "f76aa92b-6dd5-4422-b237-e711273bfa78",
       "name": "Llamar a entregas"
@@ -164,16 +216,78 @@
           "attemptToConvertTypes": false,
           "convertFieldsToString": true
         },
-        "options": {}
+        "options": {
+          "waitForSubWorkflow": false
+        }
       },
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        448,
-        96
+        400,
+        240
       ],
       "id": "a5ff34b9-89d0-47d0-a0be-60a4f6e4033d",
       "name": "Llamar a ayuda"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "83XhMzE6Y7xFOpmI",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/83XhMzE6Y7xFOpmI",
+          "cachedResultName": "resumen"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        -80
+      ],
+      "id": "8a16868f-ed0a-4888-908c-313521f30615",
+      "name": "Llamar a 'resumen'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ZfHY0Xb1AXsAgeMW",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ZfHY0Xb1AXsAgeMW",
+          "cachedResultName": "estado"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        80
+      ],
+      "id": "feb111dc-df34-4319-9768-db82297b1963",
+      "name": "Llamar a 'estado'"
     }
   ],
   "pinData": {},
@@ -233,6 +347,20 @@
         ],
         [
           {
+            "node": "Llamar a 'resumen'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Llamar a 'estado'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Llamar a ayuda",
             "type": "main",
             "index": 0
@@ -250,7 +378,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "02c458b2-ac55-4e44-92ce-f18a4b5a1924",
+  "versionId": "44580882-2669-48f0-97e2-7faf582a32ef",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"
