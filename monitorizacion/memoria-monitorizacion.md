@@ -1,28 +1,37 @@
-# Sección de Memoria · Monitorización y Alertas (Rol R3 — T33)
+# Monitorización y alertas
 
-## 1. Propósito y alcance en el sistema
-El módulo de monitorización y notificación (criterio **M9**) proporciona visibilidad continua sobre el estado de los componentes del proyecto y envía avisos automáticos a Telegram ante fallos o degradaciones. Su diseño y validación inicial se han realizado en el entorno local mediante **Docker Compose** (`Prometheus`, `Alertmanager` y `Grafana`) para su posterior integración en el clúster por parte de **R1** (`T10`), sirviendo además como soporte visual en las pruebas y demostraciones (**R5**) y en los procedimientos operativos (**R4**).
+## 1. Objetivo y arquitectura
+Para controlar en todo momento cómo funciona ETSIIBot y detectar caídas antes de que afecten a los alumnos o profesores, hemos montado una pila de monitorización basada en tres herramientas:
 
-## 2. Arquitectura de monitorización
-- **Recolección de métricas (`Prometheus`):** realiza *scraping* periódico sobre los servicios expuestos y evalúa de forma continua las reglas de alerta definidas.
-- **Visualización (`Grafana`):** consume Prometheus mediante el origen de datos configurado con `uid: prometheus` para representar el estado operativo y el rendimiento del sistema.
-- **Gestión y notificación de alertas (`Alertmanager` → `Telegram`):** recibe los eventos disparados por Prometheus, aplica agrupación/enrutamiento y remite las notificaciones al canal de Telegram configurado mediante el bot correspondiente, manteniendo los secretos locales fuera del control de versiones (`local/alertmanager/secretos/` y `local/secretos/`).
+- **Prometheus:** recoge periódicamente las métricas que exponen los distintos servicios del sistema y evalúa las reglas de alerta configuradas.
+- **Grafana:** muestra el estado de la plataforma mediante paneles visuales conectados a Prometheus.
+- **Alertmanager:** recibe los avisos cuando salta una regla en Prometheus, los agrupa y envía una notificación automática a un canal de Telegram mediante un bot.
 
-## 3. Dashboards de Grafana (`monitorizacion/dashboards/`)
-Se han preparado tres cuadros de mando exportados en formato JSON apuntando a `uid: prometheus`:
-- **`n8n.json` (*ETSIIBot · n8n*):** panel principal orientado al seguimiento de colas, ejecución de trabajos, tasas de completados/fallidos, réplicas/workers y consumo de recursos del proceso, reforzando la observabilidad del flujo de automatización (vinculado a **M12**).
-- **`cluster.json` (*ETSIIBot · Clúster*):** visión de estado de nodos, disponibilidad, uso de CPU/memoria/disco, reinicios de *pods* y distribución de carga por nodo (con métricas de clúster activas en el entorno desplegado).
-- **`postgres.json` (*PostgreSQL*):** seguimiento de la base de datos relacional y su replicación/estado en el entorno de clúster.
+Antes de llevar esta configuración al clúster de producción, la hemos desplegado y validado en entorno local con Docker Compose. Las credenciales necesarias para el bot de Telegram se mantienen fuera del repositorio (en `local/secretos/` en entorno local y mediante secretos del clúster en producción).
 
-## 4. Reglas de alerta y notificación a Telegram (`monitorizacion/alertas/reglas.yml` y `monitorizacion/alertmanager.yml`)
-Las reglas de alerta se mantienen en formato estándar de Prometheus para facilitar su encapsulación como `PrometheusRule` en el clúster:
-- **`N8nNoResponde` (*critical*):** se dispara cuando el *target*/*job* de `n8n` deja de responder (`up == 0`) durante el margen configurado (`for: 2m`).
-- **`ColaAcumulada` (*warning*):** advierte cuando el volumen de trabajos en espera supera el umbral de 50 elementos durante 5 minutos.
-- **`EjecucionesFallidas` (*warning*):** avisa cuando se acumulan más de 5 ejecuciones fallidas en una ventana de 15 minutos.
-- **`NodoNoDisponible` (*critical*):** alerta sobre la indisponibilidad de nodos en el entorno de clúster.
+## 2. Paneles de control en Grafana
+Se han diseñado tres paneles en Grafana (`monitorizacion/dashboards/`) para supervisar cada capa del sistema:
 
-Las notificaciones se validaron de extremo a extremo comprobando la transición de estados en Prometheus (`PENDING` → `FIRING`), el procesamiento en Alertmanager y la recepción del aviso en Telegram, manteniendo además las credenciales locales protegidas en `.gitignore`.
+- **ETSIIBot · n8n (`n8n.json`):** controla el motor de flujos. Muestra cuántos trabajos hay en cola esperando, cuántos se están ejecutando en ese momento, el ritmo de ejecuciones completadas y fallidas por minuto, los workers activos y el consumo de memoria del proceso.
+- **ETSIIBot · Clúster (`cluster.json`):** vigila el estado de la infraestructura. Permite ver cuántos nodos están operativos (*Ready*), el uso de CPU, memoria RAM y disco libre, los reinicios de contenedores y cómo se reparten los pods entre nodos.
+- **ETSIIBot · PostgreSQL (`postgres.json`):** supervisa la base de datos relacional donde se guarda el estado y la persistencia de los flujos, incluyendo conexiones activas y estado de replicación.
 
-## 5. Estado de validación y pasos siguientes
-- **Validado en entorno local:** servicios levantados y saludables, *targets* activos, reglas y configuración verificadas, alertas comprobadas con envío a Telegram y dashboards exportados en `monitorizacion/dashboards/`.
-- **Pendiente en clúster / fases posteriores:** despliegue de los recursos en el clúster con las métricas reales de infraestructura y base de datos (`T10` / `T34`) y maquetación final de la memoria conjunta (`T63`).
+*(Espacio reservado para las capturas de los paneles sobre el clúster desplegado: `[Captura panel n8n]`, `[Captura panel clúster]`, `[Captura panel PostgreSQL]`)*
+
+## 3. Reglas de alerta y avisos en Telegram
+Las reglas de alerta están definidas en `monitorizacion/alertas/reglas.yml` y la configuración de envío en `monitorizacion/alertmanager.yml`. Se han configurado cuatro alertas principales para cubrir tanto fallos del bot como problemas en la infraestructura:
+
+| Alerta | Gravedad | Condición y umbral | Por qué ese umbral |
+| :--- | :--- | :--- | :--- |
+| **N8nNoResponde** | Crítica | `up{job="n8n"} == 0` durante **2 minutos** | Un corte puntual de pocos segundos puede deberse a un reinicio breve, pero si pasan 2 minutos sin responder significa que el servicio de flujos está caído y nadie puede usar el bot. |
+| **ColaAcumulada** | Aviso | Más de **50 trabajos** esperando en cola durante **5 minutos** | En uso normal los mensajes se despachan en segundos. Si se acumulan más de 50 peticiones seguidas durante 5 minutos, los workers no dan abasto o hay un cuello de botella. |
+| **EjecucionesFallidas** | Aviso | Más de **5 ejecuciones fallidas** en **15 minutos** durante **5 minutos** | Un fallo aislado puede ocurrir por un error puntual de red o de entrada, pero más de 5 fallos en un cuarto de hora indica un problema real en algún flujo o servicio externo. |
+| **NodoNoDisponible** | Crítica | Al menos **1 nodo** en estado no *Ready* durante **2 minutos** | Si un nodo del clúster deja de estar operativo más de 2 minutos, los pods que aloja pueden quedar inaccesibles o sobrecargar al resto de máquinas. |
+
+## 4. Pruebas realizadas
+Hemos comprobado el funcionamiento completo del circuito de alertas en local. Para ello, detuvimos intencionadamente el contenedor de `n8n` y verificamos que:
+1. Prometheus detectó la caída y pasó la alerta `N8nNoResponde` de estado *Pending* a *Firing* tras cumplirse los 2 minutos configurados.
+2. Alertmanager procesó la alerta y envió el mensaje de aviso al grupo de Telegram configurado.
+3. Al volver a levantar el servicio, Alertmanager envió también la notificación automática de resolución.
+
+*(Espacio reservado para la captura de notificación en Telegram: `[Captura aviso y resolución en Telegram]`)*
