@@ -1,0 +1,24 @@
+- name: Preparar todas las máquinas
+  hosts: all
+  become: true
+  roles:
+    - base
+
+- name: Crear el clúster en el primer servidor
+  hosts: servidores[0]
+  become: true
+  roles:
+    - k3s_servidor
+
+- name: Unir el resto de servidores
+  hosts: servidores[1:]
+  become: true
+  serial: 1
+  roles:
+    - k3s_servidor
+
+- name: Unir los agentes
+  hosts: agentes
+  become: true
+  roles:
+    - k3s_agente
