@@ -1,0 +1,42 @@
+- name: Comprobar que el token de K3s está definido
+  ansible.builtin.assert:
+    that: k3s_token | length > 0
+    fail_msg: "Falta la variable de entorno K3S_TOKEN en la máquina desde la que se lanza Ansible"
+
+- name: Crear el directorio de configuración de K3s
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    mode: "0755"
+
+- name: Generar la configuración del agente de K3s
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    mode: "0600"
+  notify: Reiniciar k3s-agent
+
+- name: Comprobar la versión de K3s instalada
+  ansible.builtin.command: /usr/local/bin/k3s --version
+  register: k3s_instalado
+  changed_when: false
+  failed_when: false
+
+- name: Descargar el instalador oficial de K3s
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /usr/local/bin/k3s-install.sh
+    mode: "0755"
+
+- name: Instalar K3s como agente
+  ansible.builtin.command: /usr/local/bin/k3s-install.sh
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+    INSTALL_K3S_EXEC: agent
+  when: k3s_version not in (k3s_instalado.stdout | default(''))
+
+- name: Arrancar el agente de K3s y activarlo al inicio
+  ansible.builtin.service:
+    name: k3s-agent
+    state: started
+    enabled: true
