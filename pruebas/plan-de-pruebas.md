@@ -5,8 +5,10 @@
 ## 2. Pruebas Funcionales (PF)
 
 ### PF-01 - Respuesta del comando /entregas
+**Precondiciones generales:** Los nodos K3s están en estado Ready y los pods principales de etsiibot están corriendo. Un cliente de Telegram abierto con acceso al chat del bot y la consola de nodo-1 preparada para comprobar que el trabajo pasa por la cola hacia un worker. 
+
 - **Objetivo:** Comprobar que el comando entregas responde con las próximas entregras
-- **Precondiciones:** Los nodos K3s están en estado Ready y los pods principales de etsiibot están corriendo. Existen registros de entregas en la tabla correspondiente de PostgreSQL para comprobar que se consulta y formatea datos reales. Un cliente de Telegram abierto con acceso al chat del bot y la consola de nodo-1 preparada para comprobar que el trabajo pasa por la cola hacia un worker. 
+- **Precondiciones:** Existen registros de entregas en la tabla correspondiente de PostgreSQL para comprobar que se consulta y formatea datos reales. Se cumplen las precondiciones generales
 - **Pasos:**
   1. En la consola de nodo-1 tener abierto el seguimiento de pods
   2. Anotar la hora exacta de inicio
@@ -19,7 +21,7 @@
 
 ### PF-02 - Respuesta del comando /resumen
 - **Objetivo:**
-- **Precondiciones:**
+- **Precondiciones:** Los nodos worker deben tener salida a internet operativa. Se cumplen las precondiciones generales
 - **Pasos:**
   1.
   2.
