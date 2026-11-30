@@ -74,3 +74,12 @@
     line: "{{ hostvars[item].ansible_host }} {{ item }}"
   loop: "{{ groups['all'] }}"
   when: hostvars[item].ansible_host is defined
+
+
+- name: Añadir los nodos a la plantilla de /etc/hosts de cloud-init para que se mantengan al reiniciar
+  ansible.builtin.lineinfile:
+    path: /etc/cloud/templates/hosts.debian.tmpl
+    regexp: '\s{{ item }}$'
+    line: "{{ hostvars[item].ansible_host }} {{ item }}"
+  loop: "{{ groups['all'] }}"
+  when: hostvars[item].ansible_host is defined
