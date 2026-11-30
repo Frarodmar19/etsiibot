@@ -3,7 +3,7 @@ cluster-init: true
 {% else %}
 server: https://{{ k3s_servidor_principal }}:6443
 {% endif %}
-token: {{ k3s_token }}
+token-file: /etc/rancher/k3s/token
 node-name: {{ inventory_hostname }}
 node-ip: {{ ansible_host }}
 node-label:
