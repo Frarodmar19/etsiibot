@@ -18,7 +18,7 @@ Elige la copia más reciente anterior al problema.
 Para que nadie escriba en la base de datos mientras se restaura.
 
 ```bash
-<a la espera de R1 para pausar KEDA>
+kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas="0" --overwrite
 kubectl scale deploy n8n-main n8n-webhook n8n-worker --replicas=0 -n etsiibot
 kubectl get pods -n etsiibot
 ```
@@ -35,8 +35,8 @@ kubectl exec -n etsiibot restaurar -- sh -c 'pg_restore --clean --if-exists -d "
 
 ```bash
 kubectl scale deploy n8n-main --replicas=1 -n etsiibot
-kubectl scale deploy n8n-webhook n8n-worker --replicas=<N> -n etsiibot
-<comando de R1 para quitar la pausa de KEDA>
+kubectl scale deploy n8n-webhook --replicas=1 -n etsiibot
+kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas-
 kubectl get pods -n etsiibot
 ```
 
@@ -46,7 +46,7 @@ Comprobación: los pods están `Running`, los flujos aparecen en el editor y el 
 
 ```bash
 kubectl cp etsiibot/restaurar:/backups/flujos/<FECHA> ./flujos-restaurar
-kubectl get pods -n etsiibot -l <etiqueta de n8n-main>
+kubectl get pods -n etsiibot -l app=n8n-main
 kubectl cp ./flujos-restaurar etsiibot/<POD_N8N_MAIN>:/tmp/flujos-restaurar
 kubectl exec -n etsiibot <POD_N8N_MAIN> -- n8n import:workflow --separate --input=/tmp/flujos-restaurar/ --activeState=fromJson
 ```
