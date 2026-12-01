@@ -1,0 +1,100 @@
+{
+  "name": "carga",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "carga",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8f486ed0-3cb2-4f16-a109-85e1ee057461",
+      "name": "Recibir trabajo",
+      "webhookId": "c33b4534-0aac-4397-8075-2076814842c6"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d430ee24-4f70-4a63-95b7-c1908e2c7b19",
+      "name": "Simular trabajo",
+      "webhookId": "298f1e7a-3966-496e-99ef-41abda33fafc"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2403f0fd-c64a-477d-bdb4-48ba72627623",
+              "name": "resultado",
+              "value": "ok",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        416,
+        0
+      ],
+      "id": "13dd6ab4-5cea-4d06-8812-19159683debc",
+      "name": "Marcar como hecho"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recibir trabajo": {
+      "main": [
+        [
+          {
+            "node": "Simular trabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simular trabajo": {
+      "main": [
+        [
+          {
+            "node": "Marcar como hecho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar como hecho": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "773a8757-10e4-4a0a-b8d9-1bf4c34e409a",
+  "meta": {
+    "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"
+  },
+  "nodeGroups": [],
+  "id": "Nd2YPwcgnv2oWclc",
+  "tags": []
+}

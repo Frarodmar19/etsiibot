@@ -57,7 +57,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst fuentes = ['Hacker News', 'Xataka'];\nconst porFuente = Math.ceil(8 / fuentes.length);\nconst noticias = [];\nfor (const fuente of fuentes) {\n  const propias = $(fuente).all()\n    .map(i => i.json)\n    .filter(n => n.title && n.link && n.isoDate)\n    .map(n => ({ fuente, titulo: n.title, enlace: n.link, fecha: new Date(n.isoDate) }))\n    .sort((a, b) => b.fecha - a.fecha)\n    .slice(0, porFuente);\n  noticias.push(...propias);\n}\nconst ultimas = noticias.sort((a, b) => b.fecha - a.fecha).slice(0, 8);\nconst texto = ultimas.length\n  ? '<b>📰 Titulares de hoy</b>\\n\\n' + ultimas.map(n => `• <a href=\"${esc(n.enlace).replace(/\"/g, '&quot;')}\">${esc(n.titulo)}</a> (${n.fuente})`).join('\\n')\n  : '📰 No he podido leer ningún feed ahora mismo.';\nreturn [{ json: { texto, chat_id: $('Entrada').first().json.chat_id } }];"
+        "jsCode": "const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst fuentes = ['Hacker News', 'Xataka'];\nconst porFuente = Math.ceil(8 / fuentes.length);\nconst noticias = [];\nfor (const fuente of fuentes) {\n  const propias = $(fuente).all()\n    .map(i => i.json)\n    .filter(n => n.title && n.link && n.isoDate)\n    .map(n => ({ fuente, titulo: n.title, enlace: n.link, fecha: new Date(n.isoDate) }))\n    .sort((a, b) => b.fecha - a.fecha)\n    .slice(0, porFuente);\n  noticias.push(...propias);\n}\nconst ultimas = noticias.sort((a, b) => b.fecha - a.fecha).slice(0, 8);\nconst texto = ultimas.length\n  ? '<b>📰 Titulares de hoy</b>\\n\\n' + ultimas.map(n => `• <a href=\"${esc(n.enlace).replace(/\"/g, '&quot;')}\">${esc(n.titulo)}</a> (${n.fuente})`).join('\\n')\n  : '📰 No he podido leer ningún feed ahora mismo.';\nreturn [{ json: { texto, chat_id: $('Entrada').first().json.chat_id } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -90,7 +90,7 @@
       "credentials": {
         "telegramApi": {
           "id": "E3S5y8cFDtGBfyAd",
-          "name": "Telegram account"
+          "name": "Telegram ETSIIBot"
         }
       }
     }
@@ -163,7 +163,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "9d6c21e7-798b-4d1a-a748-695d3c8fdfde",
+  "versionId": "5b57c88e-25ab-4483-9918-b19a7214d1eb",
   "meta": {
     "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"
   },

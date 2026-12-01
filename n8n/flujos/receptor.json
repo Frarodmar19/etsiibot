@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst datos = $getWorkflowStaticData('global');\nreturn [{ json: { offset: datos.offset ?? 0 } }];"
+        "jsCode": "const datos = $getWorkflowStaticData('global');\nreturn [{ json: { offset: datos.offset ?? 0 } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -67,7 +67,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst datos = $getWorkflowStaticData('global');\nconst actualizaciones = $input.first().json.result ?? [];\nif (actualizaciones.length) datos.offset = actualizaciones.at(-1).update_id + 1;\nreturn actualizaciones\n  .filter(u => u.message?.text?.startsWith('/'))\n  .map(u => {\n    const [comando, ...argumentos] = u.message.text.trim().split(/\\s+/);\n    return {\n      json: {\n        comando: comando.split('@')[0].toLowerCase(),\n        argumentos,\n        chat_id: u.message.chat.id,\n        usuario: u.message.from?.first_name ?? '',\n      },\n    };\n  });"
+        "jsCode": "const datos = $getWorkflowStaticData('global');\nconst actualizaciones = $input.first().json.result ?? [];\nif (actualizaciones.length) datos.offset = actualizaciones.at(-1).update_id + 1;\nreturn actualizaciones\n  .filter(u => u.message?.text?.startsWith('/'))\n  .map(u => {\n    const [comando, ...argumentos] = u.message.text.trim().split(/\\s+/);\n    return {\n      json: {\n        comando: comando.split('@')[0].toLowerCase(),\n        argumentos,\n        chat_id: u.message.chat.id,\n        usuario: u.message.from?.first_name ?? '',\n      },\n    };\n  });"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -153,6 +153,31 @@
               },
               "renameOutput": true,
               "outputKey": "Llamar a estado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "1789ec55-aab3-4afd-b85a-8584392cf565",
+                    "leftValue": "={{ $json.comando }}",
+                    "rightValue": "/estres",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Llamar a estres"
             }
           ]
         },
@@ -224,7 +249,7 @@
       "typeVersion": 1.4,
       "position": [
         400,
-        240
+        368
       ],
       "id": "a5ff34b9-89d0-47d0-a0be-60a4f6e4033d",
       "name": "Llamar a ayuda"
@@ -288,6 +313,36 @@
       ],
       "id": "feb111dc-df34-4319-9768-db82297b1963",
       "name": "Llamar a 'estado'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "uyrThVyoHPx0Jh08",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/uyrThVyoHPx0Jh08",
+          "cachedResultName": "estres"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        224
+      ],
+      "id": "b20512fd-bfd8-41d0-bbd9-4d074b13613e",
+      "name": "Llamar a  estres"
     }
   ],
   "pinData": {},
@@ -361,6 +416,13 @@
         ],
         [
           {
+            "node": "Llamar a  estres",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Llamar a ayuda",
             "type": "main",
             "index": 0
@@ -378,7 +440,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "44580882-2669-48f0-97e2-7faf582a32ef",
+  "versionId": "e95d58d8-91bb-43da-9687-bf5c122821e2",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"

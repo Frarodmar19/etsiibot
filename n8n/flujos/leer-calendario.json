@@ -3,6 +3,19 @@
   "nodes": [
     {
       "parameters": {
+        "jsCode": "const texto = $input.first().json.data;\nconst lineas = texto.replace(/\\r?\\n[ \\t]/g, '').split(/\\r?\\n/);\nconst eventos = [];\nlet actual = null;\nfor (const linea of lineas) {\n  if (linea === 'BEGIN:VEVENT') actual = {};\n  else if (linea === 'END:VEVENT') { if (actual) eventos.push(actual); actual = null; }\n  else if (actual) {\n    const i = linea.indexOf(':');\n    if (i === -1) continue;\n    const clave = linea.slice(0, i).split(';')[0];\n    const valor = linea.slice(i + 1).replace(/\\\\n/g, '\\n').replace(/\\\\([,;])/g, '$1');\n    if (clave === 'SUMMARY') actual.titulo = valor;\n    if (clave === 'DTSTART') actual.inicio = valor;\n    if (clave === 'DESCRIPTION') actual.descripcion = valor;\n  }\n}\nconst aFecha = v => {\n  const m = v?.match(/^(\\d{4})(\\d{2})(\\d{2})(?:T(\\d{2})(\\d{2})(\\d{2})(Z)?)?/);\n  if (!m) return null;\n  const [, a, mes, d, h, mi, s, z] = m;\n  if (h === undefined) {\n    const ref = new Date(Date.UTC(+a, +mes - 1, +d, 12));\n    const enMadrid = new Date(ref.toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));\n    const enUtc = new Date(ref.toLocaleString('en-US', { timeZone: 'UTC' }));\n    const desfase = (enMadrid - enUtc) / 60000;\n    return new Date(Date.UTC(+a, +mes - 1, +d, 23, 59) - desfase * 60000);\n  }\n  return new Date(`${a}-${mes}-${d}T${h}:${mi}:${s}${z ? 'Z' : ''}`);\n};\nreturn eventos\n  .map(e => ({ ...e, fecha: aFecha(e.inicio) }))\n  .filter(e => e.fecha)\n  .sort((a, b) => a.fecha - b.fecha)\n  .map(e => ({ json: { titulo: e.titulo ?? '(sin título)', fecha: e.fecha.toISOString(), descripcion: e.descripcion ?? '' } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        -112
+      ],
+      "id": "db89f3d1-eef4-42c8-9777-ff709fb2417d",
+      "name": "Interpretar ICS"
+    },
+    {
+      "parameters": {
         "method": "=GET",
         "url": "={{ $env.CALENDARIO_ICS_URL }}",
         "options": {
@@ -21,20 +34,7 @@
         -112
       ],
       "id": "a9c5d55e-bbd8-4a89-918f-fed853d1a89c",
-      "name": "HTTP Request"
-    },
-    {
-      "parameters": {
-        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst texto = $input.first().json.data;\nconst lineas = texto.replace(/\\r?\\n[ \\t]/g, '').split(/\\r?\\n/);\nconst eventos = [];\nlet actual = null;\nfor (const linea of lineas) {\n  if (linea === 'BEGIN:VEVENT') actual = {};\n  else if (linea === 'END:VEVENT') { if (actual) eventos.push(actual); actual = null; }\n  else if (actual) {\n    const i = linea.indexOf(':');\n    if (i === -1) continue;\n    const clave = linea.slice(0, i).split(';')[0];\n    const valor = linea.slice(i + 1).replace(/\\\\n/g, '\\n').replace(/\\\\([,;])/g, '$1');\n    if (clave === 'SUMMARY') actual.titulo = valor;\n    if (clave === 'DTSTART') actual.inicio = valor;\n    if (clave === 'DESCRIPTION') actual.descripcion = valor;\n  }\n}\nconst aFecha = v => {\n  const m = v?.match(/^(\\d{4})(\\d{2})(\\d{2})(?:T(\\d{2})(\\d{2})(\\d{2})(Z)?)?/);\n  if (!m) return null;\n  const [, a, mes, d, h, mi, s, z] = m;\n  if (h === undefined) {\n    const ref = new Date(Date.UTC(+a, +mes - 1, +d, 12));\n    const enMadrid = new Date(ref.toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));\n    const enUtc = new Date(ref.toLocaleString('en-US', { timeZone: 'UTC' }));\n    const desfase = (enMadrid - enUtc) / 60000;\n    return new Date(Date.UTC(+a, +mes - 1, +d, 23, 59) - desfase * 60000);\n  }\n  return new Date(`${a}-${mes}-${d}T${h}:${mi}:${s}${z ? 'Z' : ''}`);\n};\nreturn eventos\n  .map(e => ({ ...e, fecha: aFecha(e.inicio) }))\n  .filter(e => e.fecha)\n  .sort((a, b) => a.fecha - b.fecha)\n  .map(e => ({ json: { titulo: e.titulo ?? '(sin título)', fecha: e.fecha.toISOString(), descripcion: e.descripcion ?? '' } }));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -16,
-        -112
-      ],
-      "id": "db89f3d1-eef4-42c8-9777-ff709fb2417d",
-      "name": "Interpretar ICS"
+      "name": "Descargar calendario"
     },
     {
       "parameters": {
@@ -47,7 +47,7 @@
         -112
       ],
       "id": "b8798ca1-f7f4-4213-815c-6d0da4a994a9",
-      "name": "When Executed by Another Workflow"
+      "name": "Entrada"
     }
   ],
   "pinData": {},
@@ -57,7 +57,7 @@
         []
       ]
     },
-    "HTTP Request": {
+    "Descargar calendario": {
       "main": [
         [
           {
@@ -68,11 +68,11 @@
         ]
       ]
     },
-    "When Executed by Another Workflow": {
+    "Entrada": {
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Descargar calendario",
             "type": "main",
             "index": 0
           }
@@ -85,7 +85,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "af547541-e2df-4f3f-9f03-b97f15839111",
+  "versionId": "b8641a2b-3f09-47af-bee2-4712bed39ae6",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"
