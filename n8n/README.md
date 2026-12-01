@@ -47,16 +47,20 @@ Los ficheros se guardarán en `n8n/flujos/`.
 
 | Fichero | Disparador | Qué hace | Estado |
 |---|---|---|---|
-| `receptor.json` | Programado, cada 5 s | Lee los mensajes nuevos y llama al subflujo de cada comando | Pendiente (T21) |
-| `leer-calendario.json` | Subflujo | Descarga el ICS y devuelve las entregas como lista | Pendiente (T21) |
-| `entregas.json` | Subflujo | Responde a `/entregas` | Pendiente (T21) |
-| `avisos-entregas.json` | Programado, diario a las 9:00 | Avisa de las entregas de mañana y pasado mañana | Pendiente (T21) |
-| `resumen.json` | Subflujo | Responde a `/resumen` | Pendiente (T22) |
-| `estado.json` | Subflujo | Responde a `/estado` | Pendiente (T22) |
-| `estres.json` | Subflujo | Responde a `/estres` y lanza la carga | Pendiente (T23) |
-| `carga.json` | Webhook `POST /webhook/carga` | Simula un trabajo de unos segundos | Pendiente (T23) |
-| `ayuda.json` | Subflujo | Responde a `/ayuda`, `/start` y comandos desconocidos | Pendiente (T21) |
+| `receptor.json` | Programado, cada 5 s | Lee los mensajes nuevos y llama al subflujo de cada comando | 
+| `leer-calendario.json` | Subflujo | Descarga el ICS y devuelve las entregas como lista | 
+| `entregas.json` | Subflujo | Responde a `/entregas` | 
+| `avisos-entregas.json` | Programado, diario a las 9:00 | Avisa de las entregas de mañana y pasado mañana | 
+| `resumen.json` | Subflujo | Responde a `/resumen` | 
+| `estado.json` | Subflujo | Responde a `/estado` | 
+| `estres.json` | Subflujo | Responde a `/estres` y lanza la carga | 
+| `carga.json` | Webhook `POST /webhook/carga` | Simula un trabajo de unos segundos | 
+| `ayuda.json` | Subflujo | Responde a `/ayuda`, `/start` y comandos desconocidos |
 
-## Cómo probarlo
+## Cómo probarlo en local
 
-*(Se completará al entregar los flujos.)*
+1. Arranca el entorno desde `local/` (`docker compose up -d`) y abre http://localhost:5678.
+2. Importa los flujos (menú ⋯ → *Import from file*) y publica primero los subflujos y `carga`, y al final `receptor`.
+3. Escribe un comando en el grupo de pruebas y espera unos 5 segundos.
+4. Solo una persona debe tener `receptor` activo con el mismo bot, o se roban los mensajes.
+5. Para `/estres`, empieza con una carga pequeña, por ejemplo `/estres 20`.
