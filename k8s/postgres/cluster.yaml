@@ -1,0 +1,28 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-n8n
+  namespace: etsiibot
+spec:
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:16-standard-trixie
+  primaryUpdateStrategy: unsupervised
+  bootstrap:
+    initdb:
+      database: n8n
+      owner: n8n
+  storage:
+    storageClass: longhorn
+    size: 5Gi
+  affinity:
+    nodeSelector:
+      etsiibot/rol: datos
+    enablePodAntiAffinity: true
+    podAntiAffinityType: required
+    topologyKey: kubernetes.io/hostname
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
