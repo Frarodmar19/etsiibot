@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-config
+  namespace: etsiibot
+data:
+  GENERIC_TIMEZONE: Europe/Madrid
+  TZ: Europe/Madrid
+  DB_TYPE: postgresdb
+  DB_POSTGRESDB_HOST: pg-n8n-rw
+  DB_POSTGRESDB_PORT: "5432"
+  DB_POSTGRESDB_DATABASE: n8n
+  EXECUTIONS_MODE: queue
+  QUEUE_BULL_REDIS_HOST: redis
+  QUEUE_BULL_REDIS_PORT: "6379"
+  QUEUE_HEALTH_CHECK_ACTIVE: "true"
+  OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS: "true"
+  N8N_DISABLE_PRODUCTION_MAIN_PROCESS: "true"
+  N8N_METRICS: "true"
+  N8N_METRICS_INCLUDE_QUEUE_METRICS: "true"
+  N8N_SECURE_COOKIE: "false"
+  N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+  N8N_DIAGNOSTICS_ENABLED: "false"
+  N8N_WEBHOOK_CARGA_URL: http://n8n-webhook:5678/webhook/carga
+  PROMETHEUS_URL: http://prometheus.monitorizacion:9090
+  TELEGRAM_CHAT_ID: "-5524934520"
