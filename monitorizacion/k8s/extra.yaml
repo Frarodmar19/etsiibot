@@ -1,0 +1,42 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: n8n
+  namespace: etsiibot
+spec:
+  selector:
+    matchLabels:
+      etsiibot/metricas: "true"
+  endpoints:
+    - targetPort: 5678
+      path: /metrics
+      interval: 15s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_service_name]
+          regex: n8n-main
+          targetLabel: job
+          replacement: n8n
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: pg-n8n
+  namespace: etsiibot
+spec:
+  selector:
+    matchLabels:
+      cnpg.io/cluster: pg-n8n
+  podMetricsEndpoints:
+    - port: metrics
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: monitorizacion
+spec:
+  selector:
+    app.kubernetes.io/name: prometheus
+  ports:
+    - port: 9090
+      targetPort: 9090
