@@ -1,0 +1,124 @@
+fullnameOverride: mon
+
+defaultRules:
+  create: false
+
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
+
+prometheusOperator:
+  nodeSelector:
+    etsiibot/rol: monitorizacion
+
+kube-state-metrics:
+  nodeSelector:
+    etsiibot/rol: monitorizacion
+
+prometheus:
+  prometheusSpec:
+    nodeSelector:
+      etsiibot/rol: monitorizacion
+    retention: 7d
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 200m
+        memory: 400Mi
+      limits:
+        memory: 1Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: longhorn
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 5Gi
+
+alertmanager:
+  alertmanagerSpec:
+    nodeSelector:
+      etsiibot/rol: monitorizacion
+    secrets:
+      - alertmanager-telegram
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      group_by: ['alertname']
+      group_wait: 5s
+      group_interval: 10s
+      repeat_interval: 1h
+      receiver: telegram-bot
+    receivers:
+      - name: telegram-bot
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot_token
+            chat_id: -5524934520
+            parse_mode: HTML
+            send_resolved: true
+            message: '<b>{{ if eq .Status "firing" }}🔴 Alerta{{ else }}✅ Resuelto{{ end }} en ETSIIBot</b>: {{ .CommonLabels.alertname }}'
+
+grafana:
+  nodeSelector:
+    etsiibot/rol: monitorizacion
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  service:
+    type: NodePort
+    nodePort: 30300
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+      provider:
+        folder: ETSIIBot
+
+additionalPrometheusRulesMap:
+  etsiibot:
+    groups:
+      - name: etsiibot
+        rules:
+          - alert: N8nNoResponde
+            expr: up{job="n8n"} == 0
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "n8n no responde"
+              description: "Prometheus no puede leer las metricas de n8n ({{ $labels.instance }}) desde hace mas de 2 minutos."
+          - alert: ColaAcumulada
+            expr: sum(n8n_scaling_mode_queue_jobs_waiting) > 50
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Cola acumulada en n8n"
+              description: "Hay {{ $value }} trabajos esperando en la cola de n8n durante mas de 5 minutos."
+          - alert: EjecucionesFallidas
+            expr: sum(increase(n8n_scaling_mode_queue_jobs_failed[15m])) > 5
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Fallos recurrentes en ejecuciones de n8n"
+              description: "Se han registrado {{ $value }} ejecuciones fallidas en n8n en los ultimos 15 minutos."
+          - alert: NodoNoDisponible
+            expr: count(kube_node_status_condition{condition="Ready",status="true"} == 0) > 0
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Nodo del cluster no disponible"
+              description: "Hay al menos un nodo del cluster en estado no Ready durante mas de 2 minutos."
