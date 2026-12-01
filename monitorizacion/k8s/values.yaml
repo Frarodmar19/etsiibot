@@ -12,14 +12,6 @@ kubeProxy:
 kubeEtcd:
   enabled: false
 
-prometheusOperator:
-  nodeSelector:
-    etsiibot/rol: monitorizacion
-
-kube-state-metrics:
-  nodeSelector:
-    etsiibot/rol: monitorizacion
-
 prometheus:
   prometheusSpec:
     nodeSelector:
@@ -58,6 +50,7 @@ alertmanager:
       group_interval: 10s
       repeat_interval: 1h
       receiver: telegram-bot
+      routes: []
     receivers:
       - name: telegram-bot
         telegram_configs:
@@ -68,8 +61,6 @@ alertmanager:
             message: '<b>{{ if eq .Status "firing" }}🔴 Alerta{{ else }}✅ Resuelto{{ end }} en ETSIIBot</b>: {{ .CommonLabels.alertname }}'
 
 grafana:
-  nodeSelector:
-    etsiibot/rol: monitorizacion
   admin:
     existingSecret: grafana-admin
     userKey: admin-user
