@@ -81,7 +81,7 @@
 
 ### PE-02 - Prueba de Carga k6
 - **Objetivo:** Comprobar el comportamiento del bot ante un tráfico de peticiones sostenido contra el webhook de carga con un worker fijo y ver las diferencias con el autoescalado de KEDA.
-- **Precondiciones:** El flujo carha.json estña activo en n8n, "job-k6.yaml" está disponible en el nodo-1. Se cumplen las condiciones generales.
+- **Precondiciones:** El flujo carga.json está activo en n8n, "job-k6.yaml" está disponible en el nodo-1. Se cumplen las condiciones generales.
 - **Pasos:**
   1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA).
   2. Lanzar la carga en nodo-1 con 'kubectl apply -f /pruebas/carga/job-k6.yaml'
@@ -97,71 +97,96 @@
 ## 4. Pruebas de Resiliencia (PR)
 
 ### PR-01 - Eliminación de un Worker
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar como reacciona el sistema al eliminar un pod worker durante una carga.
+- **Precondiciones:** El flujo carga.js está activo. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tener abierto el seguimiento de los pods.
+  2. Abrir el bot de telegram y ejecutar el comando /estres 30 .
+  3. Esperar a que haya al menos 2 workers levantados.
+  4. Eliminar uno de los workers que esté llevando a cabo una tarea con 'kubectl delete pod <nombre-worker> -n etsiibot'.
+  5. Esperar a que la cola de Redis sea 0.
+  6. Anotar el número de tareas completadas con el comando /estado desde el chat con el bot.
+- **Resultado Esperado:** Un pod worker toma la tarea que estaba ejecutando el worker eliminado, de esta forma no perdemos ejecuciones.
+- **Qué se mide:** El número de ejecuciones lanzadas frente a las completadas.
 - **Evidencia:**
 
 ### PR-02 - Apagado de un Nodo Agente
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar como reacciona el sistema al eliminar un nodo agente.
+- **Precondiciones:** Tener encendido el nodo-4. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tener abierto el seguimiento de los pods.
+  2. Anotar la hora exacta de incio.
+  3. Apagar el nodo-4 desde Proxmox.
+  4. Observar en la consola del nodo-1 los pods nuevos que se activan. Por defecto Kubernetes espera unos 5 minutos antes de mover los pods de nodo.
+  5. Anotar cuando se tienen los pods que tenía el nodo-4 en otros nodos.
+- **Resultado Esperado:** Los pods del nodo-4 se reprograman en otros nodos.
+- **Qué se mide:** Tiempo hasta que todos los pods vuelven a estar en estado Running.
 - **Evidencia:**
 
 ### PR-03 - Apagado de un Nodo Servidor
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que el plano de control K3s sigue disponible y el clúster sigue operativo antes la caída de un nodo servidor.
+- **Precondiciones:** Los tres nodos servidor: nodo-1, nodo-2 y nodo-3 están en estado Ready. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tenemos abierto el seguimiento de los nodos.
+  2. Anotar la hora exacta de inicio.
+  3. Apagar el nodo-3 desde Proxmox.
+  4. Observar en nodo-1 como nodo-3 pasa a estar Not Ready.
+  5. Ejecutar comandos de administración con la cabecera 'kubectl ...' desde nodo-1.
+- **Resultado Esperado:** El clúster sigue respondiendo (quórum de etcd con 2 de 3).
+- **Qué se mide:** kubectl sigue funcionando desde nodo-1.
 - **Evidencia:**
 
 ### PR-04 - Eliminación del Pod Primario PostgreSQL
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar la disponibilidad de la capa de persistencia, verficando que al eliminar el pod primario de PostgreSQL la réplica asume el rol de pod primario.
+- **Precondiciones:** El pod primario y réplica de PostgreSQL están activos. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
+  2. Identificar cual de los pods de PostgreSQL es el primario
+  3. Anotar la hora exacta de inicio.
+  4. Eliminar el pod primario.
+  5. Observar en la consola de nodo-1 cómo el pod réplica pasa a ser primario y se recrea el pod eliminado.
+  6. Anotar la hora en la que la réplica pasa a ser el pod primario.
+  7. Enviar comandos al bot de Telegram como /estado para verficiar que n8n sigue leyendo y registrando ejecuciones.
+
+- **Resultado Esperado:** La réplica pasa a ser el pod primario en pocos segundos. El pod eliminado se vuelve a crear pero pasa a ser réplica. Y el bot sigue respondiendo en Telegram sin errores de base de datos.
+- **Qué se mide:** Tiempo que tarda el pod réplica en asumir el puesto de pod primario (Tiempo de failover).
 - **Evidencia:**
 
 ### PR-05 - Eliminación del Pod n8n main
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que Kubernetes crea automáticamente el pod de n8n-main tras haber sido eliminado.
+- **Precondiciones:** El pod de n8n-main está en estado Running. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
+  2. Anotar la hora exacta de inicio.
+  3. Eliminamos el pod de n8n-main.
+  4. Observar en la consola de nodo-1 que se detecta la eliminación del pod y esperar a que Kubernetes lo vuelva a levantar.
+  5. Anotar la hora cuando el pod de n8n-main vuelva a estar en estado Running.
+- **Resultado Esperado:** Kubernetes vuelve a crear el pod de n8n-main en pocos segundos.
+- **Qué se mide:** El tiempo que tarda en levantarse un nuevo pod de n8n-main.
 - **Evidencia:**
 
 ### PR-06 - Reinicio de Redis
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que se conserva la cola de Redis al haber un reincio forzoso de esta.
+- **Precondiciones:** El flujo carga.js está activo. Redis emplea almacenamiento persistente respaldado por Longhorn. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
+  2. Abrir el chat del bot de Telegram y enviar el comando /estres 50 para generar una cola de Redis
+  3. Comprobar el número de trabajos en espera en Redis.
+  4. Anotar la hora exacta de inicio.
+  5. Eliminar el pod de Redis.
+  6. Esperar a que Kubernetes levante el nuevo pod de Redis.
+  7. Anotar la hora exacta en que se vuelve a levantar el pod de Redis.
+  8. Consultar la longitud de la cola de Redis.
+- **Resultado Esperado:** Los trabajos que estaban en cola se conservan.
+- **Qué se mide:** Trabajos en cola antes y después de eliminar el pod de Redis.
 - **Evidencia:**
 
 ### PR-07 - Restauración de una Copia de Seguridad
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar el correcto funcionamiento del procedimiento completo de recuperación ante desastres restaurando una copia de seguridad de los datos del sistema.
+- **Precondiciones:** Existe una copa de seguridad válida y el procedimiento de restauración está documentado y listo en nodo-1. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
+  1. Verificar el estado inicial de los datos del sistema.
+  2. En la 
 - **Resultado Esperado:**
 - **Qué se mide:**
 - **Evidencia:**
