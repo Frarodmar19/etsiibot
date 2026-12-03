@@ -4,7 +4,7 @@
 
 **Precondiciones generales:** Los nodos K3s están en estado Ready y los pods principales de etsiibot están corriendo. Un cliente de Telegram abierto con acceso al chat del bot y la consola de nodo-1 preparada para comprobar que el trabajo pasa por la cola hacia un worker.
 
-**Herramientas de medicion:** 
+**Herramientas de medicion:** Consola de nodo-1 para la monitorización en tiempo real de nodos y pods. Navegador en nodo-6 para poder ver la representación de Grafana en tiempo real. El cliente de Telegram y los jobs de k6.
 
 ## 2. Pruebas Funcionales (PF)
 
@@ -71,7 +71,7 @@
   2. En la consola del nodo-1 ejecutar 'kubectl get pods -n etsiibot -o wide -w' para ver como se crean y destruyen pods.
   3. Comprobar que solo hay 1 worker activo.
   4. Anotar la hora exacta de incio.
-  4. Abrir el chat con el bot en Telegram y enviar el comando /estrés 200 .
+  4. Abrir el chat con el bot en Telegram y enviar el comando /estres 200 .
   5. Observar la consola del nodo-1 y anotar cuando se activa el primer worker adicional.
   6. Observar cuando el número de workers deja de crecer y anotar cuantos workers activos hay.
   7. Anotar cuando la cola de Redis cae a 0 en Grafana
@@ -84,7 +84,7 @@
 - **Precondiciones:** El flujo carga.json está activo en n8n, "job-k6.yaml" está disponible en el nodo-1. Se cumplen las condiciones generales.
 - **Pasos:**
   1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA).
-  2. Lanzar la carga en nodo-1 con 'kubectl apply -f /pruebas/carga/job-k6.yaml'
+  2. Lanzar la carga en nodo-1 con 'kubectl apply -f pruebas/carga/job-k6.yaml'
   3. Esperar 2 minutos a que finalice la carga
   4. Extraer las métricas con 'kubectl logs jobs/k6-carga -n etsiibot' y anotar los reultados
   5. Eliminar el Job
@@ -186,30 +186,43 @@
 - **Precondiciones:** Existe una copa de seguridad válida y el procedimiento de restauración está documentado y listo en nodo-1. Se cumplen las condiciones generales.
 - **Pasos:**
   1. Verificar el estado inicial de los datos del sistema.
-  2. En la 
-- **Resultado Esperado:**
-- **Qué se mide:**
+  2. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
+  3. Anotar la hora exacta de inicio.
+  4. Lanzar el script de restauración de la copia de seguridad.
+  5. Supervisar en la consola de nodo-1 el reinicio de los servicios afectados hasta que todos los pods vuelvan a estar en estado Running.
+  6. Anotar la hora exacta de finalización.
+  7. Abrir el chat con el bot de Telegram y introducir algunos comandos para ver que todo funciona correctamente.
+- **Resultado Esperado:** El sistema se restaura al mismo estado que el guardado en la copia de seguridad, volviendo los datos almacenados en PostgreSQL, recuperando el bot su funcionamiento normal.
+- **Qué se mide:** RTO completo del proceso de restauración.
 - **Evidencia:**
   
 ## 5. Pruebas de Monitorización y Alertas (PM)
 
 ### PM-01 - Avisos de un Nodo Apagado
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que Prometheus y Alertmanager detectan la caída de un nodo del clúster y lo alertan a través del bot.
+- **Precondiciones:** Prometheus y Alertmanager están operativos y configurados con el token del bot y el TELEGRAM_CHAT_ID. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. Abrir el chat de alertas del bot en Telegram.
+  2. En la consola de nodo-1 tenemos abierto el seguimiento de nodos.
+  3. Anotar la hora exacta de inicio.
+  4. Apagar el nodo-4 desde Proxmox.
+  5. Esperar a recibir la alerta de NodoNoDisponible al chat de Telegram.
+  6. Anotar la hora exacta en que llega la alerta.
+  7. Encender el nodo-4 desde Proxmox.
+  8. Esperar a que llegue el aviso de resuelto al chat de Telegram.
+  9. Anotar la hora exacta en que llega la alerta.
+- **Resultado Esperado:** Alertmanager dispara ambas alertas poco tiempo después de haber apagado y encendido el nodo-4.
+- **Qué se mide:** Tiempo de detección y notificación de la caída y recuperación de un nodo.
 - **Evidencia:**
   
 ### PM-02 - Repercusión del Tráfico en Grafana
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que Grafana muestra la cola subir y el número de workers aumentar en PE-01.
+- **Precondiciones:** Tenemos abierto el dashboard principal del bot en nodo-6. Se cumplen las condiciones generales
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. Realizar los mismos pasos que en PE-01.
+  2. Observar como varía las gráficas en Grafana.
+- **Resultado Esperado:** Las gráficas en Grafana se actualizan en tiempo real con el número de workers que se va activando y con la variación de la cola de Redis.
+- **Qué se mide:** Coherencia y sincronización de las gráficas con el estado del sistema.
 - **Evidencia:**
+
 
