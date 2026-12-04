@@ -23,4 +23,4 @@ data:
   N8N_DIAGNOSTICS_ENABLED: "false"
   N8N_WEBHOOK_CARGA_URL: http://n8n-webhook:5678/webhook/carga
   PROMETHEUS_URL: http://prometheus.monitorizacion:9090
-  TELEGRAM_CHAT_ID: "-5524934520"
+  TELEGRAM_CHAT_ID: "-5427329643"
