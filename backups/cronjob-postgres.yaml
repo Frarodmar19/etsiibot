@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-postgres
+  namespace: etsiibot
+spec:
+  schedule: "0 3 * * *"
+  timeZone: "Europe/Madrid"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: pg-dump
+              image: postgres:16
+              env:
+                - name: TZ
+                  value: Europe/Madrid
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: pg-n8n-app
+                      key: username
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: pg-n8n-app
+                      key: password
+                - name: PGDATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: pg-n8n-app
+                      key: dbname
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  mkdir -p /backups/postgres
+                  pg_dump -h pg-n8n-rw -U "$PGUSER" -d "$PGDATABASE" -Fc -f "/backups/postgres/n8n-$(date +%F-%H%M).dump"
+                  find /backups/postgres -name '*.dump' -mtime +7 -delete
+                  ls -lh /backups/postgres
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: backups

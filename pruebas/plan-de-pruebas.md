@@ -2,166 +2,227 @@
 
 ## 1. Preparación general y herramientas de medición
 
+**Precondiciones generales:** Los nodos K3s están en estado Ready y los pods principales de etsiibot están corriendo. Un cliente de Telegram abierto con acceso al chat del bot y la consola de nodo-1 preparada para comprobar que el trabajo pasa por la cola hacia un worker.
+
+**Herramientas de medicion:** Consola de nodo-1 para la monitorización en tiempo real de nodos y pods. Navegador en nodo-6 para poder ver la representación de Grafana en tiempo real. El cliente de Telegram y los jobs de k6.
+
 ## 2. Pruebas Funcionales (PF)
-**Precondiciones generales:** Los nodos K3s están en estado Ready y los pods principales de etsiibot están corriendo. Un cliente de Telegram abierto con acceso al chat del bot y la consola de nodo-1 preparada para comprobar que el trabajo pasa por la cola hacia un worker. 
 
 ### PF-01 - Respuesta del comando /entregas
 - **Objetivo:** Comprobar que el comando entregas responde con las próximas entregras.
-- **Precondiciones:** Existen registros de entregas en la tabla correspondiente de PostgreSQL para comprobar que se consulta y formatea datos reales. Se cumplen las precondiciones generales.
+- **Precondiciones:** Existen registros de entregas en el Google Calendar dentro de 14 días para que leer para comprobar que se consulta y formatea datos reales. Se cumplen las precondiciones generales.
 - **Pasos:**
   1. En la consola de nodo-1 tener abierto el seguimiento de pods.
   2. Anotar la hora exacta de inicio.
   3. Abrir el chat con el bot en Telegram y enviar el comando /entregas .
   4. Esperar a la respuesta del bot y anotar la hora de llegada.
   5. Revisar el registro de la ejecución en n8n para confirmar qué nodo worker procesó la petición.
-- **Resultado Esperado:** El bot responde en el chat con el listado formateado de las próximas entregas almacenadas en PostgreSQL sin errores. Y en n8n la ejecución consta completada por un n8n-worker.
+- **Resultado Esperado:** El bot responde en el chat con el listado formateado de las próximas entregas extraídas del calendario ISC de Google Calendar sin errores. Y en n8n la ejecución consta completada por un n8n-worker.
 - **Qué se mide:** El tiempo que tarda el bot en enviar el listado de entregas y si lo envía de forma correcta.
 - **Evidencia:**
 
 ### PF-02 - Respuesta del comando /resumen
-- **Objetivo:**
+- **Objetivo:** Comprobar que el comando resumen responde con los titulares sobre tecnología.
 - **Precondiciones:** Los nodos worker deben tener salida a internet operativa. Se cumplen las precondiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola del nodo-1 tener abierto el seguimiento de pods.
+  2. Anotar la hora exacta de inicio.
+  3. Abrir el chat con el bot en Telegram y enviar el comando /resumen .
+  4. Esperar la respuesta del bot y anotar la hora de llegada
+  5. Revisar el registro de ejecución en n8n para confirmar qué nodo worker procesó la petición.
+- **Resultado Esperado:** El bot responde en el chat con un listado de titulares de noticias relacionadas con el sector tecnológico de distintos medios como Hacker News.
+- **Qué se mide:** El tiempo que tarda el bot en enviar el listado de titulares y si lo envía de forma correcta.
 - **Evidencia:**
 
 ### PF-03 - Respuesta del comando /estado
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que el comando estado responde con el estado del clúster.
+- **Precondiciones:** Los nodos workers pueden consultar Prometheus. Se cumplen las precondiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola del nodo-1 tener abierto el seguimiento de pods.
+  2. Anotar la hora exacta de inicio.
+  3. Abrir el chat con el bot en Telegram y enviar el comando /estado .
+  4. Esperar la respuesta del bot y anotar la hora de llegada.
+  5. Revisar el registro de ejecución en n8n para confirmar qué nodo worker procesó la petición.
+- **Resultado Esperado:** El bot responde en el chat con el estado del clúster en ese momento. 
+- **Qué se mide:** El tiempo que tarde el bot en enviar el estado del clúster y si lo enviado se corresponde con el estado real del clúster.
 - **Evidencia:**
 
 
 ### PF-04 - Envío aviso diario de entregas
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que se envía a las 09:00 un listado con las entregas cuya fecha sea mañana o pasado mañana.
+- **Precondiciones:** Existen registros de entregas en el Google Calendar fechados para mañana o pasado mañana para comprobar que se envían los datos y no comprobarlo con un listado vacío. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola del nodo-1 se tiene abierto el seguimiento de pods.
+  2. Abrir el chat elegido para las entregas del aviso diario de Telegram.
+  3. Ajustar el nodo Schedule Trigger para no tener que esperar hasta las 09:00 y poder comprobarlo en el momento.
+  4. Observar que se envía el listado con las entregas.
+  5. Ajustar el nodo Schedule Trigger para devolver el valor a las 09:00
+- **Resultado Esperado:** El bot envía de forma automática las entregas programadas para mañana y pasado mañana.
+- **Qué se mide:** Puntualidad del envío del listado y si se corresponde con los registros del Google Calendar
 - **Evidencia:**
 
 ## 3. Pruebas de Escalado (PE)
 
 ### PE-01 - Prueba de Estrés
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar el comportamiento del bot al pasar de un estado de reposo a un pico de solicitudes.
+- **Precondiciones:** El clúster empieza en reposo con 1 sólo worker activo y la cola de redis a 0. Se cumplen las precondiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. Abrir el escritorio visual del nodo-6 y dejar visible el dashboard de Grafana.
+  2. En la consola del nodo-1 ejecutar 'kubectl get pods -n etsiibot -o wide -w' para ver como se crean y destruyen pods.
+  3. Comprobar que solo hay 1 worker activo.
+  4. Anotar la hora exacta de incio.
+  4. Abrir el chat con el bot en Telegram y enviar el comando /estres 200 .
+  5. Observar la consola del nodo-1 y anotar cuando se activa el primer worker adicional.
+  6. Observar cuando el número de workers deja de crecer y anotar cuantos workers activos hay.
+  7. Anotar cuando la cola de Redis cae a 0 en Grafana
+  8. Anotar cuando el número de workers vuelve a 1
+- **Qué se mide:** Tiempo en el que se activa el primer worker adicional. Número máximo de workers activos simultáneamente. Tiempo de procesamiento de 200 solicitudes. Tiempo en el que el número de workers vuelve a ser 1.
 - **Evidencia:**
 
 ### PE-02 - Prueba de Carga k6
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar el comportamiento del bot ante un tráfico de peticiones sostenido contra el webhook de carga con un worker fijo y ver las diferencias con el autoescalado de KEDA.
+- **Precondiciones:** El flujo carga.json está activo en n8n, "job-k6.yaml" está disponible en el nodo-1. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA).
+  2. Lanzar la carga en nodo-1 con 'kubectl apply -f pruebas/carga/job-k6.yaml'
+  3. Esperar 2 minutos a que finalice la carga
+  4. Extraer las métricas con 'kubectl logs jobs/k6-carga -n etsiibot' y anotar los reultados
+  5. Eliminar el Job
+  6. Esperar a que la cola de Redis vuelva a 0
+  7. Reactivar el autoescalado de KEDA.
+  8. Repetir los pasos 2, 3 y 4.
+  9. Comprobar la diferecia entre ambas métricas.
+- **Qué se mide:** Peticiones por segundo, latencia y porcentaje de errores, primero con 1 worker fijo frente a escalado automático.
 - **Evidencia:**
-
 ## 4. Pruebas de Resiliencia (PR)
 
 ### PR-01 - Eliminación de un Worker
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar como reacciona el sistema al eliminar un pod worker durante una carga.
+- **Precondiciones:** El flujo carga.js está activo. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tener abierto el seguimiento de los pods.
+  2. Abrir el bot de telegram y ejecutar el comando /estres 30 .
+  3. Esperar a que haya al menos 2 workers levantados.
+  4. Eliminar uno de los workers que esté llevando a cabo una tarea con 'kubectl delete pod <nombre-worker> -n etsiibot'.
+  5. Esperar a que la cola de Redis sea 0.
+  6. Anotar el número de tareas completadas con el comando /estado desde el chat con el bot.
+- **Resultado Esperado:** Un pod worker toma la tarea que estaba ejecutando el worker eliminado, de esta forma no perdemos ejecuciones.
+- **Qué se mide:** El número de ejecuciones lanzadas frente a las completadas.
 - **Evidencia:**
 
 ### PR-02 - Apagado de un Nodo Agente
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar como reacciona el sistema al eliminar un nodo agente.
+- **Precondiciones:** Tener encendido el nodo-4. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tener abierto el seguimiento de los pods.
+  2. Anotar la hora exacta de incio.
+  3. Apagar el nodo-4 desde Proxmox.
+  4. Observar en la consola del nodo-1 los pods nuevos que se activan. Por defecto Kubernetes espera unos 5 minutos antes de mover los pods de nodo.
+  5. Anotar cuando se tienen los pods que tenía el nodo-4 en otros nodos.
+- **Resultado Esperado:** Los pods del nodo-4 se reprograman en otros nodos.
+- **Qué se mide:** Tiempo hasta que todos los pods vuelven a estar en estado Running.
 - **Evidencia:**
 
 ### PR-03 - Apagado de un Nodo Servidor
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que el plano de control K3s sigue disponible y el clúster sigue operativo antes la caída de un nodo servidor.
+- **Precondiciones:** Los tres nodos servidor: nodo-1, nodo-2 y nodo-3 están en estado Ready. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tenemos abierto el seguimiento de los nodos.
+  2. Anotar la hora exacta de inicio.
+  3. Apagar el nodo-3 desde Proxmox.
+  4. Observar en nodo-1 como nodo-3 pasa a estar Not Ready.
+  5. Ejecutar comandos de administración con la cabecera 'kubectl ...' desde nodo-1.
+- **Resultado Esperado:** El clúster sigue respondiendo (quórum de etcd con 2 de 3).
+- **Qué se mide:** kubectl sigue funcionando desde nodo-1.
 - **Evidencia:**
 
 ### PR-04 - Eliminación del Pod Primario PostgreSQL
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar la disponibilidad de la capa de persistencia, verficando que al eliminar el pod primario de PostgreSQL la réplica asume el rol de pod primario.
+- **Precondiciones:** El pod primario y réplica de PostgreSQL están activos. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
+  2. Identificar cual de los pods de PostgreSQL es el primario
+  3. Anotar la hora exacta de inicio.
+  4. Eliminar el pod primario.
+  5. Observar en la consola de nodo-1 cómo el pod réplica pasa a ser primario y se recrea el pod eliminado.
+  6. Anotar la hora en la que la réplica pasa a ser el pod primario.
+  7. Enviar comandos al bot de Telegram como /estado para verficiar que n8n sigue leyendo y registrando ejecuciones.
+
+- **Resultado Esperado:** La réplica pasa a ser el pod primario en pocos segundos. El pod eliminado se vuelve a crear pero pasa a ser réplica. Y el bot sigue respondiendo en Telegram sin errores de base de datos.
+- **Qué se mide:** Tiempo que tarda el pod réplica en asumir el puesto de pod primario (Tiempo de failover).
 - **Evidencia:**
 
 ### PR-05 - Eliminación del Pod n8n main
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que Kubernetes crea automáticamente el pod de n8n-main tras haber sido eliminado.
+- **Precondiciones:** El pod de n8n-main está en estado Running. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
+  2. Anotar la hora exacta de inicio.
+  3. Eliminamos el pod de n8n-main.
+  4. Observar en la consola de nodo-1 que se detecta la eliminación del pod y esperar a que Kubernetes lo vuelva a levantar.
+  5. Anotar la hora cuando el pod de n8n-main vuelva a estar en estado Running.
+- **Resultado Esperado:** Kubernetes vuelve a crear el pod de n8n-main en pocos segundos.
+- **Qué se mide:** El tiempo que tarda en levantarse un nuevo pod de n8n-main.
 - **Evidencia:**
 
 ### PR-06 - Reinicio de Redis
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que se conserva la cola de Redis al haber un reincio forzoso de esta.
+- **Precondiciones:** El flujo carga.js está activo. Redis emplea almacenamiento persistente respaldado por Longhorn. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
+  2. Abrir el chat del bot de Telegram y enviar el comando /estres 50 para generar una cola de Redis
+  3. Comprobar el número de trabajos en espera en Redis.
+  4. Anotar la hora exacta de inicio.
+  5. Eliminar el pod de Redis.
+  6. Esperar a que Kubernetes levante el nuevo pod de Redis.
+  7. Anotar la hora exacta en que se vuelve a levantar el pod de Redis.
+  8. Consultar la longitud de la cola de Redis.
+- **Resultado Esperado:** Los trabajos que estaban en cola se conservan.
+- **Qué se mide:** Trabajos en cola antes y después de eliminar el pod de Redis.
 - **Evidencia:**
 
 ### PR-07 - Restauración de una Copia de Seguridad
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar el correcto funcionamiento del procedimiento completo de recuperación ante desastres restaurando una copia de seguridad de los datos del sistema.
+- **Precondiciones:** Existe una copa de seguridad válida y el procedimiento de restauración está documentado y listo en nodo-1. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. Verificar el estado inicial de los datos del sistema.
+  2. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
+  3. Anotar la hora exacta de inicio.
+  4. Lanzar el script de restauración de la copia de seguridad.
+  5. Supervisar en la consola de nodo-1 el reinicio de los servicios afectados hasta que todos los pods vuelvan a estar en estado Running.
+  6. Anotar la hora exacta de finalización.
+  7. Abrir el chat con el bot de Telegram y introducir algunos comandos para ver que todo funciona correctamente.
+- **Resultado Esperado:** El sistema se restaura al mismo estado que el guardado en la copia de seguridad, volviendo los datos almacenados en PostgreSQL, recuperando el bot su funcionamiento normal.
+- **Qué se mide:** RTO completo del proceso de restauración.
 - **Evidencia:**
   
 ## 5. Pruebas de Monitorización y Alertas (PM)
 
 ### PM-01 - Avisos de un Nodo Apagado
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que Prometheus y Alertmanager detectan la caída de un nodo del clúster y lo alertan a través del bot.
+- **Precondiciones:** Prometheus y Alertmanager están operativos y configurados con el token del bot y el TELEGRAM_CHAT_ID. Se cumplen las condiciones generales.
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. Abrir el chat de alertas del bot en Telegram.
+  2. En la consola de nodo-1 tenemos abierto el seguimiento de nodos.
+  3. Anotar la hora exacta de inicio.
+  4. Apagar el nodo-4 desde Proxmox.
+  5. Esperar a recibir la alerta de NodoNoDisponible al chat de Telegram.
+  6. Anotar la hora exacta en que llega la alerta.
+  7. Encender el nodo-4 desde Proxmox.
+  8. Esperar a que llegue el aviso de resuelto al chat de Telegram.
+  9. Anotar la hora exacta en que llega la alerta.
+- **Resultado Esperado:** Alertmanager dispara ambas alertas poco tiempo después de haber apagado y encendido el nodo-4.
+- **Qué se mide:** Tiempo de detección y notificación de la caída y recuperación de un nodo.
 - **Evidencia:**
   
 ### PM-02 - Repercusión del Tráfico en Grafana
-- **Objetivo:**
-- **Precondiciones:**
+- **Objetivo:** Comprobar que Grafana muestra la cola subir y el número de workers aumentar en PE-01.
+- **Precondiciones:** Tenemos abierto el dashboard principal del bot en nodo-6. Se cumplen las condiciones generales
 - **Pasos:**
-  1.
-  2.
-- **Resultado Esperado:**
-- **Qué se mide:**
+  1. Realizar los mismos pasos que en PE-01.
+  2. Observar como varía las gráficas en Grafana.
+- **Resultado Esperado:** Las gráficas en Grafana se actualizan en tiempo real con el número de workers que se va activando y con la variación de la cola de Redis.
+- **Qué se mide:** Coherencia y sincronización de las gráficas con el estado del sistema.
 - **Evidencia:**
+
 

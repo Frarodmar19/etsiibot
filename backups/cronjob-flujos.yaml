@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-flujos
+  namespace: etsiibot
+spec:
+  schedule: "30 3 * * *"
+  timeZone: "Europe/Madrid"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            fsGroup: 1000
+          containers:
+            - name: n8n-export
+              image: n8nio/n8n:2.48.5
+              envFrom:
+                - configMapRef:
+                    name: n8n-config
+                - secretRef:
+                    name: n8n-secretos
+              env:
+                - name: DB_POSTGRESDB_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: pg-n8n-app
+                      key: username
+                - name: DB_POSTGRESDB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: pg-n8n-app
+                      key: password
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  DESTINO="/backups/flujos/$(date +%F)"
+                  mkdir -p "$DESTINO"
+                  n8n export:workflow --all --separate --output="$DESTINO/"
+                  find /backups/flujos -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} \;
+                  ls -l "$DESTINO"
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: backups

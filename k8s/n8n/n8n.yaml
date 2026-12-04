@@ -1,0 +1,222 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n-main
+  namespace: etsiibot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: n8n-main
+  template:
+    metadata:
+      labels:
+        app: n8n-main
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: etsiibot/rol
+                    operator: In
+                    values: [control]
+      containers:
+        - name: n8n
+          image: n8nio/n8n:2.48.5
+          ports:
+            - containerPort: 5678
+          envFrom:
+            - configMapRef:
+                name: n8n-config
+            - secretRef:
+                name: n8n-secretos
+          env:
+            - name: DB_POSTGRESDB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: pg-n8n-app
+                  key: username
+            - name: DB_POSTGRESDB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pg-n8n-app
+                  key: password
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5678
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5678
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n-webhook
+  namespace: etsiibot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: n8n-webhook
+  template:
+    metadata:
+      labels:
+        app: n8n-webhook
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: etsiibot/rol
+                    operator: In
+                    values: [workers]
+      containers:
+        - name: n8n
+          image: n8nio/n8n:2.48.5
+          args: ["webhook"]
+          ports:
+            - containerPort: 5678
+          envFrom:
+            - configMapRef:
+                name: n8n-config
+            - secretRef:
+                name: n8n-secretos
+          env:
+            - name: DB_POSTGRESDB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: pg-n8n-app
+                  key: username
+            - name: DB_POSTGRESDB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pg-n8n-app
+                  key: password
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5678
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 768Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n-worker
+  namespace: etsiibot
+spec:
+  selector:
+    matchLabels:
+      app: n8n-worker
+  template:
+    metadata:
+      labels:
+        app: n8n-worker
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: etsiibot/rol
+                    operator: In
+                    values: [workers]
+      containers:
+        - name: n8n
+          image: n8nio/n8n:2.48.5
+          args: ["worker", "--concurrency=5"]
+          ports:
+            - containerPort: 5678
+          envFrom:
+            - configMapRef:
+                name: n8n-config
+            - secretRef:
+                name: n8n-secretos
+          env:
+            - name: DB_POSTGRESDB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: pg-n8n-app
+                  key: username
+            - name: DB_POSTGRESDB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pg-n8n-app
+                  key: password
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5678
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: n8n-main
+  namespace: etsiibot
+  labels:
+    etsiibot/metricas: "true"
+spec:
+  type: NodePort
+  selector:
+    app: n8n-main
+  ports:
+    - port: 5678
+      targetPort: 5678
+      nodePort: 30678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: n8n-webhook
+  namespace: etsiibot
+  labels:
+    etsiibot/metricas: "true"
+spec:
+  selector:
+    app: n8n-webhook
+  ports:
+    - port: 5678
+      targetPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: n8n-worker
+  namespace: etsiibot
+  labels:
+    etsiibot/metricas: "true"
+spec:
+  clusterIP: None
+  selector:
+    app: n8n-worker
+  ports:
+    - port: 5678
+      targetPort: 5678

@@ -188,41 +188,11 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        224,
-        0
+        208,
+        -48
       ],
       "id": "80320c26-c9ef-4150-907c-ba1603ee9e41",
       "name": "Repartir por comando"
-    },
-    {
-      "parameters": {
-        "workflowId": {
-          "__rl": true,
-          "value": "g4nRolFwVC8d9lyn",
-          "mode": "list",
-          "cachedResultUrl": "/workflow/g4nRolFwVC8d9lyn",
-          "cachedResultName": "entregas"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {},
-          "matchingColumns": [],
-          "schema": [],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
-        },
-        "options": {
-          "waitForSubWorkflow": false
-        }
-      },
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.4,
-      "position": [
-        400,
-        -224
-      ],
-      "id": "f76aa92b-6dd5-4422-b237-e711273bfa78",
-      "name": "Llamar a entregas"
     },
     {
       "parameters": {
@@ -248,11 +218,41 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        400,
+        464,
         368
       ],
       "id": "a5ff34b9-89d0-47d0-a0be-60a4f6e4033d",
       "name": "Llamar a ayuda"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "g4nRolFwVC8d9lyn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/g4nRolFwVC8d9lyn",
+          "cachedResultName": "entregas"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        -256
+      ],
+      "id": "f76aa92b-6dd5-4422-b237-e711273bfa78",
+      "name": "Llamar a entregas"
     },
     {
       "parameters": {
@@ -278,11 +278,11 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        400,
-        -80
+        464,
+        -96
       ],
       "id": "8a16868f-ed0a-4888-908c-313521f30615",
-      "name": "Llamar a 'resumen'"
+      "name": "Llamar a resumen"
     },
     {
       "parameters": {
@@ -308,11 +308,11 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        400,
-        80
+        464,
+        64
       ],
       "id": "feb111dc-df34-4319-9768-db82297b1963",
-      "name": "Llamar a 'estado'"
+      "name": "Llamar a estado"
     },
     {
       "parameters": {
@@ -338,11 +338,11 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        400,
-        224
+        464,
+        208
       ],
       "id": "b20512fd-bfd8-41d0-bbd9-4d074b13613e",
-      "name": "Llamar a  estres"
+      "name": "Llamar a estres"
     }
   ],
   "pinData": {},
@@ -402,21 +402,21 @@
         ],
         [
           {
-            "node": "Llamar a 'resumen'",
+            "node": "Llamar a resumen",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Llamar a 'estado'",
+            "node": "Llamar a estado",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Llamar a  estres",
+            "node": "Llamar a estres",
             "type": "main",
             "index": 0
           }
@@ -440,7 +440,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "e95d58d8-91bb-43da-9687-bf5c122821e2",
+  "versionId": "eb63c113-8add-48d4-aabf-1fb32149031b",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"
