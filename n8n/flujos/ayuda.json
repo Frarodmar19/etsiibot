@@ -17,7 +17,7 @@
     {
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
-        "text": "=<b>🤖 ETSIIBot</b>  Comandos disponibles: /entregas  \nPróximas entregas de la clase /resumen  \nTitulares de tecnología /estado \nEstado del clúster /estres \nLanza una prueba de carga /ayuda ",
+        "text": "=<b>🤖 ETSIIBot</b>\n\nComandos disponibles:\n/entregas – Próximas entregas de la clase\n/resumen – Titulares de tecnología\n/estado – Estado del clúster\n/estres – Lanza una prueba de carga\n/ayuda – Lista de comandos",
         "additionalFields": {
           "appendAttribution": false,
           "parse_mode": "HTML"
@@ -35,7 +35,7 @@
       "credentials": {
         "telegramApi": {
           "id": "E3S5y8cFDtGBfyAd",
-          "name": "Telegram account"
+          "name": "Telegram ETSIIBot"
         }
       }
     }
@@ -59,7 +59,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "056b923c-b13d-492a-af4d-20b18354909e",
+  "versionId": "a829930c-a1db-4bdb-add7-4d88e4ec91c3",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"

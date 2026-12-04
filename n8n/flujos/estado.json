@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst consultas = {\n  nodos: 'sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})',\n  workers: 'sum(kube_deployment_status_replicas_available{deployment=\"n8n-worker\"})',\n  cola: 'sum(n8n_scaling_mode_queue_jobs_waiting)',\n  fallos: 'sum(increase(n8n_scaling_mode_queue_jobs_failed[1h]))',\n};\nreturn Object.entries(consultas).map(([clave, query]) => ({ json: { clave, query } }));"
+        "jsCode": "const consultas = {\n  nodos: 'sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})',\n  workers: 'sum(kube_deployment_status_replicas_available{deployment=\"n8n-worker\"})',\n  cola: 'sum(n8n_scaling_mode_queue_jobs_waiting)',\n  fallos: 'sum(increase(n8n_scaling_mode_queue_jobs_failed[1h]))',\n};\nreturn Object.entries(consultas).map(([clave, query]) => ({ json: { clave, query } }));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -53,7 +53,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst claves = $('Consultas').all().map(i => i.json.clave);\nconst v = {};\n$input.all().forEach((item, i) => {\n  const valor = item.json.data?.result?.[0]?.value?.[1];\n  v[claves[i]] = valor === undefined ? 'n/d' : Math.round(Number(valor));\n});\nconst texto = [\n  '<b>🖥️ Estado del clúster</b>',\n  '',\n  `Nodos disponibles: <b>${v.nodos}</b>`,\n  `Workers de n8n: <b>${v.workers}</b>`,\n  `Trabajos en cola: <b>${v.cola}</b>`,\n  `Ejecuciones fallidas (1 h): <b>${v.fallos}</b>`,\n].join('\\n');\nreturn [{ json: { texto, chat_id: $('Entrada').first().json.chat_id } }];"
+        "jsCode": "const claves = $('Consultas').all().map(i => i.json.clave);\nconst v = {};\n$input.all().forEach((item, i) => {\n  const valor = item.json.data?.result?.[0]?.value?.[1];\n  v[claves[i]] = valor === undefined ? 'n/d' : Math.round(Number(valor));\n});\nconst texto = [\n  '<b>🖥️ Estado del clúster</b>',\n  '',\n  `Nodos disponibles: <b>${v.nodos}</b>`,\n  `Workers de n8n: <b>${v.workers}</b>`,\n  `Trabajos en cola: <b>${v.cola}</b>`,\n  `Ejecuciones fallidas (1 h): <b>${v.fallos}</b>`,\n].join('\\n');\nreturn [{ json: { texto, chat_id: $('Entrada').first().json.chat_id } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -85,7 +85,7 @@
       "credentials": {
         "telegramApi": {
           "id": "E3S5y8cFDtGBfyAd",
-          "name": "Telegram account"
+          "name": "Telegram ETSIIBot"
         }
       }
     }
@@ -142,7 +142,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "69b39b85-c734-45a2-8769-85d8ee051bf9",
+  "versionId": "d65d7a10-60d7-4a1f-8d62-71c1f38e632a",
   "meta": {
     "instanceId": "a0dc800d19ff9f6606c5196d6396f7cb6a6fc790fa997249c549d472558bd2c7"
   },
