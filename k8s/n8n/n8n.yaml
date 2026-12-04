@@ -125,7 +125,6 @@ metadata:
   name: n8n-worker
   namespace: etsiibot
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: n8n-worker
