@@ -52,7 +52,6 @@ Los ficheros se guardarán en `n8n/flujos/`.
 | `entregas.json` | Subflujo | Responde a `/entregas` | 
 | `avisos-entregas.json` | Programado, diario a las 9:00 | Avisa de las entregas de mañana y pasado mañana | 
 | `resumen.json` | Subflujo | Responde a `/resumen` | 
-| `estado.json` | Subflujo | Responde a `/estado` | 
 | `estres.json` | Subflujo | Responde a `/estres` y lanza la carga | 
 | `carga.json` | Webhook `POST /webhook/carga` | Simula un trabajo de unos segundos | 
 | `ayuda.json` | Subflujo | Responde a `/ayuda`, `/start` y comandos desconocidos |
