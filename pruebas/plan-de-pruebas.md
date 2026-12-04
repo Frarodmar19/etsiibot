@@ -149,7 +149,6 @@
   5. Observar en la consola de nodo-1 cómo el pod réplica pasa a ser primario y se recrea el pod eliminado.
   6. Anotar la hora en la que la réplica pasa a ser el pod primario.
   7. Enviar comandos al bot de Telegram como /estado para verficiar que n8n sigue leyendo y registrando ejecuciones.
-
 - **Resultado Esperado:** La réplica pasa a ser el pod primario en pocos segundos. El pod eliminado se vuelve a crear pero pasa a ser réplica. Y el bot sigue respondiendo en Telegram sin errores de base de datos.
 - **Qué se mide:** Tiempo que tarda el pod réplica en asumir el puesto de pod primario (Tiempo de failover).
 - **Evidencia:**
