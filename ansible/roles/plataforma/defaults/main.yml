@@ -1,0 +1,7 @@
+plataforma_dir: "{{ playbook_dir }}/.."
+cnpg_version: 1.30.0
+kube_prometheus_stack_version: 94.3.0
+keda_version: 2.21.0
+telegram_bot_token: "{{ lookup('ansible.builtin.env', 'TELEGRAM_BOT_TOKEN') }}"
+calendario_ics_url: "{{ lookup('ansible.builtin.env', 'CALENDARIO_ICS_URL') }}"
+grafana_password: "{{ lookup('ansible.builtin.env', 'GRAFANA_PASSWORD') }}"

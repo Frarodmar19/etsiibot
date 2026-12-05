@@ -1,0 +1,198 @@
+- name: Instalar el cliente de Kubernetes para Python
+  become: true
+  ansible.builtin.apt:
+    name: python3-kubernetes
+    state: present
+
+- name: Comprobar si Helm está instalado
+  ansible.builtin.stat:
+    path: /usr/local/bin/helm
+  register: helm_bin
+
+- name: Instalar Helm
+  become: true
+  ansible.builtin.shell: curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+  when: not helm_bin.stat.exists
+
+- name: Aplicar Longhorn
+  kubernetes.core.k8s:
+    src: "{{ plataforma_dir }}/k8s/longhorn/longhorn.yaml"
+    apply: true
+
+- name: Esperar a que Longhorn esté listo
+  ansible.builtin.command: kubectl rollout status deploy/longhorn-driver-deployer -n longhorn-system --timeout=600s
+  changed_when: false
+
+- name: Crear los namespaces
+  kubernetes.core.k8s:
+    apply: true
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ item }}"
+  loop:
+    - etsiibot
+    - monitorizacion
+
+- name: Ver qué secretos existen
+  kubernetes.core.k8s_info:
+    kind: Secret
+    namespace: "{{ item.ns }}"
+    name: "{{ item.nombre }}"
+  loop:
+    - { ns: etsiibot, nombre: n8n-secretos }
+    - { ns: monitorizacion, nombre: alertmanager-telegram }
+    - { ns: monitorizacion, nombre: grafana-admin }
+  register: secretos
+
+- name: Comprobar las variables necesarias para crear los secretos
+  ansible.builtin.assert:
+    that:
+      - telegram_bot_token | length > 0
+      - calendario_ics_url | length > 0
+      - grafana_password | length > 0
+    fail_msg: "Faltan secretos. Exporta TELEGRAM_BOT_TOKEN, CALENDARIO_ICS_URL y GRAFANA_PASSWORD."
+  when: secretos.results | selectattr('resources', 'equalto', []) | list | length > 0
+
+- name: Crear n8n-secretos
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: n8n-secretos
+        namespace: etsiibot
+      stringData:
+        N8N_ENCRYPTION_KEY: "{{ lookup('ansible.builtin.password', '/dev/null', length=64, chars=['hexdigits']) }}"
+        TELEGRAM_BOT_TOKEN: "{{ telegram_bot_token }}"
+        CALENDARIO_ICS_URL: "{{ calendario_ics_url }}"
+  when: secretos.results[0].resources | length == 0
+  no_log: true
+
+- name: Crear alertmanager-telegram
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: alertmanager-telegram
+        namespace: monitorizacion
+      stringData:
+        bot_token: "{{ telegram_bot_token }}"
+  when: secretos.results[1].resources | length == 0
+  no_log: true
+
+- name: Crear grafana-admin
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: grafana-admin
+        namespace: monitorizacion
+      stringData:
+        admin-user: admin
+        admin-password: "{{ grafana_password }}"
+  when: secretos.results[2].resources | length == 0
+  no_log: true
+
+- name: Descargar el operador de CloudNativePG
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/release-{{ cnpg_version.split('.')[:2] | join('.') }}/releases/cnpg-{{ cnpg_version }}.yaml"
+    dest: "/tmp/cnpg-{{ cnpg_version }}.yaml"
+    mode: "0644"
+
+- name: Ver qué versión de CloudNativePG hay instalada
+  ansible.builtin.command: kubectl get deploy cnpg-controller-manager -n cnpg-system -o jsonpath={.spec.template.spec.containers[0].image}
+  register: cnpg_imagen
+  changed_when: false
+  failed_when: false
+
+- name: Aplicar el operador de CloudNativePG
+  ansible.builtin.command: kubectl apply --server-side --force-conflicts -f /tmp/cnpg-{{ cnpg_version }}.yaml
+  when: cnpg_version not in cnpg_imagen.stdout
+
+- name: Esperar al operador de CloudNativePG
+  ansible.builtin.command: kubectl rollout status deploy/cnpg-controller-manager -n cnpg-system --timeout=300s
+  changed_when: false
+
+- name: Aplicar PostgreSQL y Redis
+  kubernetes.core.k8s:
+    src: "{{ plataforma_dir }}/{{ item }}"
+    apply: true
+  loop:
+    - k8s/postgres/cluster.yaml
+    - k8s/redis/redis.yaml
+
+- name: Esperar a que PostgreSQL esté listo
+  ansible.builtin.command: kubectl wait cluster/pg-n8n -n etsiibot --for=condition=Ready --timeout=600s
+  changed_when: false
+
+- name: Aplicar n8n
+  kubernetes.core.k8s:
+    src: "{{ plataforma_dir }}/{{ item }}"
+    apply: true
+  loop:
+    - k8s/n8n/configmap.yaml
+    - k8s/n8n/n8n.yaml
+
+- name: Añadir los repositorios de Helm
+  kubernetes.core.helm_repository:
+    name: "{{ item.nombre }}"
+    repo_url: "{{ item.url }}"
+  loop:
+    - { nombre: prometheus-community, url: "https://prometheus-community.github.io/helm-charts" }
+    - { nombre: kedacore, url: "https://kedacore.github.io/charts" }
+
+- name: Instalar la monitorización
+  kubernetes.core.helm:
+    name: mon
+    chart_ref: prometheus-community/kube-prometheus-stack
+    chart_version: "{{ kube_prometheus_stack_version }}"
+    release_namespace: monitorizacion
+    values_files:
+      - "{{ plataforma_dir }}/monitorizacion/k8s/values.yaml"
+
+- name: Cargar los dashboards de Grafana
+  ansible.builtin.shell: >
+    kubectl create configmap dashboards-etsiibot -n monitorizacion
+    --from-file={{ plataforma_dir }}/monitorizacion/dashboards/n8n.json
+    --from-file={{ plataforma_dir }}/monitorizacion/dashboards/cluster.json
+    --from-file={{ plataforma_dir }}/monitorizacion/dashboards/postgres.json
+    --dry-run=client -o yaml
+    | kubectl label --local -f - grafana_dashboard=1 -o yaml
+    | kubectl apply -f -
+  register: dashboards
+  changed_when: "'unchanged' not in dashboards.stdout"
+
+- name: Aplicar los monitores de n8n y PostgreSQL
+  kubernetes.core.k8s:
+    src: "{{ plataforma_dir }}/monitorizacion/k8s/extra.yaml"
+    apply: true
+
+- name: Instalar KEDA
+  kubernetes.core.helm:
+    name: keda
+    chart_ref: kedacore/keda
+    chart_version: "{{ keda_version }}"
+    release_namespace: keda
+    create_namespace: true
+
+- name: Esperar a KEDA
+  ansible.builtin.command: kubectl rollout status deploy/keda-operator -n keda --timeout=300s
+  changed_when: false
+
+- name: Aplicar el escalado de los workers
+  kubernetes.core.k8s:
+    src: "{{ plataforma_dir }}/k8s/keda/scaledobject.yaml"
+    apply: true
+
+- name: Aplicar las copias de seguridad
+  kubernetes.core.k8s:
+    src: "{{ plataforma_dir }}/backups/{{ item }}"
+    apply: true
+  loop:
+    - pvc-backups.yaml
+    - cronjob-postgres.yaml
+    - cronjob-flujos.yaml

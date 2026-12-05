@@ -22,3 +22,17 @@
   become: true
   roles:
     - k3s_agente
+
+- name: Desplegar la plataforma
+  hosts: servidores[0]
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+    K8S_AUTH_KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  roles:
+    - plataforma
+
+- name: Escritorio de nodo-6
+  hosts: nodo-6
+  become: true
+  roles:
+    - escritorio
