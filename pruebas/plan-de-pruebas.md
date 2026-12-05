@@ -76,13 +76,13 @@
   7. Observar cuando el número de workers deja de crecer y anotar cuantos workers activos hay.
   8. Anotar cuando la cola de Redis cae a 0 en Grafana.
   9. Anotar cuando el número de workers vuelve a 1.
-- **Resultado Esperado:** Activación de workers suficientes para satisfacer la demanda del sistema. Una vez reducida la carga de tareas eliminación de workers de forma progresiva hasta volver a quedar con un único worker activo.
+- **Resultado Esperado:** Activación de workers suficientes para satisfacer la demanda del sistema. Los workers bajan todos a la vez a 1 una vez la cola lleva 1 minuto vacía.
 - **Qué se mide:** Tiempo en el que se activa el primer worker adicional. Número máximo de workers activos simultáneamente. Tiempo de procesamiento de 200 solicitudes. Tiempo en el que el número de workers vuelve a ser 1.
 - **Evidencia:**
 
 ### PE-02 - Prueba de Carga k6
 - **Objetivo:** Comprobar el comportamiento del bot ante un tráfico de peticiones sostenido contra el webhook de carga con un worker fijo y ver las diferencias con el autoescalado de KEDA.
-- **Precondiciones:** El flujo carga.json está activo en n8n, "job-k6.yaml" está disponible en el nodo-1. Se cumplen las condiciones generales.
+- **Precondiciones:** El flujo carga.json está activo en n8n, pruebas/carga/job-k6.yaml está disponible. Se cumplen las condiciones generales.
 - **Pasos:**
   1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA) con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas="1" --overwrite'.
   2. Lanzar la carga en nodo-1 con 'kubectl apply -f pruebas/carga/job-k6.yaml'.
@@ -191,7 +191,7 @@
   1. Verificar el estado inicial de los datos del sistema.
   2. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
   3. Anotar la hora exacta de inicio.
-  4. Lanzar el script de restauración de la copia de seguridad.
+  4. Seguir el procedimiento de backups/restaurar.md (Pasos 1 a 4).
   5. Supervisar en la consola de nodo-1 el reinicio de los servicios afectados hasta que todos los pods vuelvan a estar en estado Running.
   6. Anotar la hora exacta de finalización.
   7. Abrir el chat con el bot de Telegram e introducir algunos comandos para ver que todo funciona correctamente.
