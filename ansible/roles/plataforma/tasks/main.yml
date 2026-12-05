@@ -166,6 +166,14 @@
   register: dashboards
   changed_when: "'unchanged' not in dashboards.stdout"
 
+- name: Aplicar las reglas de alertas
+  ansible.builtin.shell: >
+    { printf 'apiVersion: monitoring.coreos.com/v1\nkind: PrometheusRule\nmetadata:\n  name: etsiibot\n  namespace: monitorizacion\nspec:\n';
+    sed 's/^/  /' {{ plataforma_dir }}/monitorizacion/alertas/reglas.yml; }
+    | kubectl apply -f -
+  register: reglas
+  changed_when: "'unchanged' not in reglas.stdout"
+
 - name: Aplicar los monitores de n8n y PostgreSQL
   kubernetes.core.k8s:
     src: "{{ plataforma_dir }}/monitorizacion/k8s/extra.yaml"
