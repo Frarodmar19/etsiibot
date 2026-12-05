@@ -22,3 +22,9 @@
   become: true
   roles:
     - k3s_agente
+    
+- name: Escritorio de nodo-6
+  hosts: nodo-6
+  become: true
+  roles:
+    - escritorio

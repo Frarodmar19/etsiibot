@@ -1,0 +1,49 @@
+- name: Instalar escritorio ligero y navegador
+  ansible.builtin.apt:
+    name:
+      - xfce4
+      - xfce4-terminal
+      - lightdm
+      - lightdm-gtk-greeter
+      - epiphany-browser
+    state: present
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Crear carpeta de configuracion de lightdm
+  ansible.builtin.file:
+    path: /etc/lightdm/lightdm.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Usar la sesion xfce por defecto
+  ansible.builtin.copy:
+    dest: /etc/lightdm/lightdm.conf.d/50-xfce.conf
+    content: |
+      [Seat:*]
+      user-session=xfce
+    mode: "0644"
+
+- name: Teclado en espanol
+  ansible.builtin.lineinfile:
+    path: /etc/default/keyboard
+    regexp: '^XKBLAYOUT='
+    line: 'XKBLAYOUT="es"'
+
+- name: Contrasena del usuario ubuntu para entrar al escritorio
+  ansible.builtin.user:
+    name: ubuntu
+    password: "{{ escritorio_password | password_hash('sha512', 'etsiibot') }}"
+  when: escritorio_password | length > 0
+
+- name: Arrancar en modo texto
+  ansible.builtin.command: systemctl set-default multi-user.target
+  register: destino
+  changed_when: "'Created symlink' in destino.stderr or 'Removed' in destino.stderr"
+
+- name: lightdm apagado y sin arranque automatico
+  ansible.builtin.systemd:
+    name: lightdm
+    state: stopped
+    enabled: false
