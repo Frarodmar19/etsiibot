@@ -103,12 +103,15 @@
     dest: "/tmp/cnpg-{{ cnpg_version }}.yaml"
     mode: "0644"
 
+- name: Ver qué versión de CloudNativePG hay instalada
+  ansible.builtin.command: kubectl get deploy cnpg-controller-manager -n cnpg-system -o jsonpath={.spec.template.spec.containers[0].image}
+  register: cnpg_imagen
+  changed_when: false
+  failed_when: false
+
 - name: Aplicar el operador de CloudNativePG
-  kubernetes.core.k8s:
-    src: "/tmp/cnpg-{{ cnpg_version }}.yaml"
-    server_side_apply:
-      field_manager: ansible
-      force_conflicts: true
+  ansible.builtin.command: kubectl apply --server-side --force-conflicts -f /tmp/cnpg-{{ cnpg_version }}.yaml
+  when: cnpg_version not in cnpg_imagen.stdout
 
 - name: Esperar al operador de CloudNativePG
   ansible.builtin.command: kubectl rollout status deploy/cnpg-controller-manager -n cnpg-system --timeout=300s
