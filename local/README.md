@@ -17,15 +17,16 @@ local/
 ├── .env.example                Plantilla de variables (copiar a .env)
 ├── Vagrantfile                 VM para probar el rol base de Ansible (R4)
 ├── prometheus/
-│   ├── prometheus.yml          Qué se mide
-│   └── alertas/reglas.yml      Reglas de alerta
+│   └── prometheus.yml          Qué se mide
 ├── alertmanager/
 │   └── alertmanager.yml        Envío de alertas a Telegram
 ├── grafana/provisioning/       Origen de datos y carpeta de dashboards
-└── secretos/                   Token del bot (NO se sube al repo)
+└── secretos/                  Token del bot (NO se sube al repo)
 ```
 
 Los dashboards se guardan en `monitorizacion/dashboards/` y aparecen solos en Grafana, en la carpeta **ETSIIBot**.
+
+Las reglas de alerta se leen de `monitorizacion/alertas/reglas.yml`, las mismas que en el clúster.
 
 ## Primera vez
 
@@ -89,10 +90,10 @@ En n8n se leen con `{{ $env.NOMBRE }}`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
 
 ## Prueba de alertas (R3)
 
-1. Para un servicio: `docker compose stop grafana`
-2. En http://localhost:9090/alerts, `InstanciaCaida` pasa a *Pending* y, al minuto, a *Firing*.
-3. Llega el aviso al grupo de Telegram.
-4. Recupera el servicio: `docker compose start grafana`. Llega el aviso de resuelto.
+1. Para el main de n8n: `docker compose stop n8n-main`
+2. En http://localhost:9090/alerts, `N8nNoResponde` pasa a *Pending* y, a los 2 minutos, a *Firing*.
+3. Llega el aviso al grupo de pruebas de Telegram.
+4. Arráncalo de nuevo: `docker compose start n8n-main`. Llega el aviso de resuelto.
 
 ## Prueba del rol base de Ansible (R4)
 

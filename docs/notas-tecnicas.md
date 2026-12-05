@@ -93,14 +93,14 @@ El primero prepara las MVs, monta K3s y despliega toda la plataforma. El segundo
 
 Usa la colección `kubernetes.core` de Ansible (módulos `k8s` y `helm`), que compara lo que hay en el clúster con lo que se pide y solo aplica las diferencias. En orden:
 
-1. Instala `python3-kubernetes` (lo necesitan los módulos) y Helm si no está.
+1. Instala `python3-kubernetes` (lo necesitan los módulos), Helm si no está y su plugin `helm diff`.
 2. Longhorn, desde su manifiesto en `k8s/longhorn/`, y espera a que esté listo.
 3. Namespaces `etsiibot` y `monitorizacion`.
 4. Secretos `n8n-secretos`, `alertmanager-telegram` y `grafana-admin`, **solo si no existen**. Los valores salen de variables de entorno. La clave de cifrado de n8n se genera aleatoria la primera vez y no se vuelve a tocar: si cambiara, n8n no podría descifrar la credencial de Telegram guardada en PostgreSQL.
 5. Operador de CloudNativePG y espera.
 6. Clúster de PostgreSQL y Redis; espera a que PostgreSQL esté listo.
 7. n8n (configuración y Deployments).
-8. kube-prometheus-stack con Helm, los dashboards de Grafana y los monitores de n8n y PostgreSQL.
+8. kube-prometheus-stack con Helm, los dashboards de Grafana, las reglas de alertas (desde `monitorizacion/alertas/reglas.yml`, como recurso `PrometheusRule`) y los monitores de n8n y PostgreSQL.
 9. KEDA con Helm y el escalado de los workers.
 10. Las copias de seguridad (volumen y CronJobs).
 
@@ -119,7 +119,8 @@ La única excepción es la tarea del rol `base` que instala actualizaciones de U
 
 - **El cliente de Python de apt es antiguo** (`python3-kubernetes` 22.6) y falla con las definiciones de CloudNativePG, que contienen un campo llamado `self`. El operador se aplica con `kubectl apply --server-side` en lugar del módulo.
 - **lightdm en Ubuntu se activa mediante un alias** (`display-manager.service`). Desactivarlo con Ansible marcaba cambio en cada ejecución. Como nodo-6 arranca en modo texto, basta con dejarlo parado.
-- **Los dashboards** se cargan con `kubectl create configmap ... | kubectl apply`, porque Ansible convierte el JSON de los ficheros en objetos al leerlos.
+- **Los dashboards** se cargan con `kubectl create configmap ... | kubectl apply`, porque Ansible convierte el JSON de los ficheros en objetos al leerlos. Las reglas de alertas, igual: contienen `{{ $labels.instance }}`, que Ansible tomaría por variables suyas.
+- **Sin el plugin `helm diff`**, el módulo de Helm de Ansible no detecta todos los cambios en los valores de un chart. El rol lo instala antes de usar Helm.
 
 ### Importar los flujos: `scripts/importar-flujos.sh`
 
@@ -267,7 +268,7 @@ Además, `avisos-entregas` avisa al grupo cada día a las 9:00 de las entregas d
   - PostgreSQL, mediante un PodMonitor sobre las instancias de CloudNativePG.
   - Los nodos (node-exporter), Kubernetes (kube-state-metrics), el kubelet, la API y CoreDNS.
 - **Grafana** en el NodePort 30300, con usuario y contraseña del secreto `grafana-admin`. Los 3 dashboards de R3 (clúster, n8n y PostgreSQL) se cargan solos desde un ConfigMap etiquetado `grafana_dashboard`, en la carpeta ETSIIBot.
-- **Alertas (R3):**
+- **Alertas (R3)**, en `monitorizacion/alertas/reglas.yml`. Es la única copia: la usan tanto el entorno local como el clúster.
 
 | Alerta | Cuándo salta |
 |---|---|

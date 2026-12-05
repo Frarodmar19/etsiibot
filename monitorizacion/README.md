@@ -1,80 +1,62 @@
-# Monitorización Local y Sistema de Alertas (Rol R3 - TSIIBot)
+# Monitorización y alertas
 
-Este directorio contiene el despliegue local mediante **Docker Compose** de la pila de monitorización del proyecto (**Prometheus**, **Alertmanager** y **Grafana**), así como el flujo automatizado de detección de incidencias y envío de notificaciones hacia **Telegram**.
+Prometheus recoge métricas de los nodos, de Kubernetes, de n8n y de PostgreSQL. Grafana las muestra en dashboards y Alertmanager avisa al grupo de Telegram cuando algo falla. Las reglas y los dashboards son los mismos en el entorno local y en el clúster.
 
----
-
-## 📁 Estructura del entorno local (`local/`)
+## Contenido
 
 ```text
-local/
-├── docker-compose.yml              # Orquestación de los contenedores locales
-├── README.md                       # Documentación de despliegue y verificación
-├── alertmanager/
-│   └── alertmanager.yml            # Configuración del receptor de alertas (Bot de Telegram)
-└── prometheus/
-    ├── prometheus.yml              # Configuración de scraping y targets monitorizados
-    └── alertas/
-        └── reglas.yml              # Reglas de alerta en producción
+monitorizacion/
+├── alertas/reglas.yml           Reglas de alerta (única copia; la usan el entorno local y el clúster)
+├── dashboards/                  Dashboards de Grafana: clúster, n8n y PostgreSQL
+├── k8s/values.yaml              Configuración del chart kube-prometheus-stack en el clúster
+├── k8s/extra.yaml               Qué lee Prometheus de n8n y PostgreSQL en el clúster
+└── memoria-monitorizacion.md    Texto de esta parte para la memoria
 ```
 
----
+La configuración de Alertmanager del entorno local está en `local/alertmanager/alertmanager.yml`; la del clúster, dentro de `k8s/values.yaml`.
 
-## 🛠️ Componentes implementados y validados
+## Alertas
 
-1. **Orquestación de servicios (`docker-compose.yml`):**
-   - Despliegue aislado en red local de **Prometheus**, **Alertmanager** y **Grafana**.
-2. **Recolección de métricas (`prometheus/prometheus.yml`):**
-   - Monitorización activa mediante *scraping* periódico de los siguientes *targets*:
-     - `prometheus` (`localhost:9090`)
-     - `alertmanager` (`alertmanager:9093`)
-     - `grafana` (`grafana:3000`)
-3. **Reglas de alerta (`prometheus/alertas/reglas.yml`):**
-   - Regla **`InstanciaCaida`**: Evalúa la condición `up == 0` durante un margen de `1m` (`for: 1m`). Si un servicio deja de responder, clasifica la incidencia con severidad `critical` y dispara la alerta hacia Alertmanager.
-4. **Notificaciones automáticas en Telegram (`alertmanager/alertmanager.yml`):**
-   - Integración directa con la API de Telegram mediante el bot de desarrollo (`@etsiibot_cimsi_dev_bot`) para entregar avisos en tiempo real al chat privado configurado.
+| Alerta | Cuándo salta | Gravedad |
+|---|---|---|
+| `N8nNoResponde` | Prometheus no puede leer las métricas de n8n durante 2 min | crítica |
+| `ColaAcumulada` | Más de 50 trabajos esperando en la cola durante 5 min | aviso |
+| `EjecucionesFallidas` | Más de 5 ejecuciones fallidas en 15 min, mantenido 5 min | aviso |
+| `NodoNoDisponible` | Algún nodo del clúster no está Ready durante 2 min | crítica |
 
----
+Alertmanager manda un mensaje al grupo cuando salta la alerta ("🔴 Alerta en ETSIIBot") y otro cuando se resuelve ("✅ Resuelto"). El token del bot se lee de un fichero, nunca está escrito en la configuración.
 
-## 🚀 Cómo arrancar el entorno
+`NodoNoDisponible` solo tiene sentido en el clúster: en local no hay nodos de Kubernetes.
 
-1. Abrir una terminal y situarse en el directorio `local/`:
-   ```powershell
-   cd local
-   ```
-2. Levantar todos los servicios en segundo plano:
-   ```powershell
-   docker compose up -d
-   ```
+## Dashboards
 
-### Accesos web locales
-* **Prometheus:** `http://localhost:9090` *(Estado de targets en `/targets` y alertas en `/alerts`)*
-* **Alertmanager:** `http://localhost:9093`
-* **Grafana:** `http://localhost:3000`
+Aparecen solos en Grafana, en la carpeta **ETSIIBot**:
 
----
+- **Clúster:** nodos listos, réplicas de workers, CPU, memoria y disco por nodo, pods por nodo y reinicios.
+- **n8n:** trabajos en cola y en ejecución, completados y fallidos por minuto, memoria y event loop de cada proceso.
+- **PostgreSQL:** instancias listas, conexiones, retraso de la réplica y tamaño de la base de datos.
 
-## 🧪 Procedimiento de verificación (Prueba de caída)
+Para cambiar un dashboard: edítalo en Grafana, expórtalo en JSON (*Share → Export*) y sustituye el fichero de `dashboards/`.
 
-Para validar de extremo a extremo que Prometheus detecta una caída, Alertmanager la procesa y Telegram entrega la notificación:
+## En el clúster
 
-1. **Simular la caída de un servicio monitorizado** (manteniendo Alertmanager encendido para que pueda enviar el aviso):
-   ```powershell
-   docker compose stop grafana
-   ```
-2. **Comprobar el disparo en Prometheus:**
-   - Acceder a `http://localhost:9090/alerts`.
-   - La alerta `InstanciaCaida` pasará inicialmente a estado **PENDING** (amarillo). Tras cumplirse el margen de **1 minuto** (`for: 1m`), cambiará automáticamente a estado **FIRING** (rojo).
-3. **Verificar la recepción en Telegram:**
-   - Alertmanager recibirá la alerta activa y enviará de inmediato el mensaje de aviso al chat configurado en Telegram.
-4. **Restaurar el servicio:**
-   ```powershell
-   docker compose start grafana
-   ```
+Lo despliega el rol `plataforma` de Ansible con el chart **kube-prometheus-stack**:
 
----
+- Prometheus y Alertmanager en nodo-6. Prometheus guarda 7 días.
+- Grafana en `http://192.168.120.67:30300`, desde el navegador del escritorio de nodo-6.
+- Las reglas de `alertas/reglas.yml` se cargan como un recurso `PrometheusRule` llamado `etsiibot`.
 
-## 📅 Estado de avance (Planificación R3)
-- [x] **T30:** Entorno local de monitorización operativo y targets configurados.
-- [x] **T32:** Reglas de alerta (`InstanciaCaida`) e integración de avisos automáticos con Telegram validadas.
-- [ ] **T31:** Diseño de dashboards visuales en Grafana *(próximo hito)*.
+Comprobar que Prometheus tiene las reglas:
+
+```bash
+kubectl get prometheusrule -n monitorizacion
+```
+
+## En local
+
+Ver `local/README.md`. Para probar una alerta:
+
+1. Para el main de n8n: `docker compose stop n8n-main`
+2. En http://localhost:9090/alerts, `N8nNoResponde` pasa a *Pending* y, a los 2 minutos, a *Firing*.
+3. Llega el aviso al grupo de pruebas de Telegram.
+4. Arráncalo de nuevo: `docker compose start n8n-main`. Llega el aviso de resuelto.
