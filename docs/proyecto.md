@@ -121,8 +121,8 @@ flowchart TB
 | Componente | Qué es | Por qué lo usamos |
 |---|---|---|
 | **K3s** | Versión ligera de Kubernetes | Orquesta los contenedores en las 6 MVs. Con 3 nodos "servidor" el propio clúster sobrevive a la caída de cualquiera de ellos |
-| **Ansible** | Herramienta de automatización | Prepara las MVs e instala K3s sin hacer nada a mano (criterio M8) |
-| **Helm** | Gestor de paquetes de Kubernetes | Instala componentes complejos (monitorización, KEDA, Longhorn) con configuración versionada |
+| **Ansible** | Herramienta de automatización | Prepara las MVs, instala K3s y despliega todo lo demás sin hacer nada a mano (criterio M8) |
+| **Helm** | Gestor de paquetes de Kubernetes | Instala componentes complejos (monitorización y KEDA) con configuración versionada |
 | **n8n main** | Proceso principal de n8n | Editor web y disparadores programados. Es el único que no se puede duplicar en la versión gratuita (ver limitaciones) |
 | **n8n webhook** | Procesos que reciben peticiones HTTP | Se pueden multiplicar para atender más peticiones |
 | **n8n worker** | Procesos que ejecutan los flujos | Escalan automáticamente con la carga |
@@ -143,14 +143,14 @@ En el **servidor Proxmox de la asignatura** (Concordia), con 6 máquinas virtual
 
 | MV | Rol en K3s | Qué corre principalmente | Recursos |
 |---|---|---|---|
-| nodo-1 | Servidor | n8n main, Redis. Puesto de control desde el que se lanza Ansible | 2 vCPU · 4 GB · 30 GB |
-| nodo-2 | Servidor | PostgreSQL primario | 2 vCPU · 4 GB · 30 GB |
-| nodo-3 | Servidor | PostgreSQL réplica | 2 vCPU · 4 GB · 30 GB |
-| nodo-4 | Agente | Workers y procesadores de webhooks | 2 vCPU · 4 GB · 20 GB |
-| nodo-5 | Agente | Workers y procesadores de webhooks | 2 vCPU · 4 GB · 20 GB |
-| nodo-6 | Agente | Monitorización y escritorio ligero para ver Grafana | 2 vCPU · 4 GB · 40 GB |
+| nodo-1 | Servidor | n8n main, Redis. Puesto de control desde el que se lanza Ansible | 3 vCPU · 3 GB · 20 GB |
+| nodo-2 | Servidor | PostgreSQL primario | 3 vCPU · 3 GB · 20 GB |
+| nodo-3 | Servidor | PostgreSQL réplica | 3 vCPU · 3 GB · 20 GB |
+| nodo-4 | Agente | Workers y procesadores de webhooks | 3 vCPU · 3 GB · 20 GB |
+| nodo-5 | Agente | Workers y procesadores de webhooks | 3 vCPU · 3 GB · 20 GB |
+| nodo-6 | Agente | Monitorización y escritorio ligero para ver Grafana | 3 vCPU · 3 GB · 20 GB |
 
-Sistema operativo: Ubuntu Server 24.04 LTS. Los recursos están solicitados al profesor y pueden cambiar.
+Sistema operativo: Ubuntu Server 24.04 LTS.
 
 ### Condiciones de la red y cómo nos adaptamos
 
@@ -168,10 +168,11 @@ Para que nadie tenga que tocar el clúster mientras desarrolla, R1 prepara un **
 
 | Comando | Qué hace |
 |---|---|
-| `/entregas` | Lee un calendario compartido con las fechas de entrega de la clase y responde con las próximas. Además, avisa automáticamente 48 h y 24 h antes de cada entrega |
-| `/resumen` | Devuelve los titulares de varias fuentes de noticias (RSS) de tecnología o de la universidad |
+| `/entregas` | Lee un calendario compartido con las fechas de entrega de la clase y responde con las próximas. Además, cada día a las 9:00 avisa al grupo de las entregas de mañana y pasado mañana |
+| `/resumen` | Devuelve los titulares de tecnología de Hacker News y Xataka (RSS) |
 | `/estado` | Consulta Prometheus y responde con el estado del clúster: nodos vivos, workers activos y trabajos en cola. Une el bot con la parte de sistemas |
 | `/estres` | Lanza cientos de ejecuciones a la vez para demostrar en directo el escalado automático |
+| `/ayuda` | Lista de comandos |
 
 ## 7. Cómo cubrimos la rúbrica
 
@@ -261,10 +262,12 @@ Fechas de cada tarea y dependencias: [planificacion.md](planificacion.md).
 
 Hay que contarlas en la memoria; reconocerlas también suma.
 
-- **Un único n8n main:** el modo con varios procesos principales (*multi-main*) solo está en los planes de pago de n8n. Si cae el nodo del main, Kubernetes lo reinicia en otro nodo en uno o dos minutos; mientras tanto los workers terminan lo que ya estaba en cola.
+- **Un único n8n main:** el modo con varios procesos principales (*multi-main*) solo está en los planes de pago Business y Enterprise de n8n. Si se cae el pod, Kubernetes lo vuelve a crear en segundos; si se cae el nodo entero, tarda unos 5 minutos, que es lo que Kubernetes espera antes de mover los pods de un nodo que no responde. Mientras tanto, los workers terminan lo que ya estaba en la cola.
 - **Polling en lugar de webhooks:** el bot tarda unos segundos más en responder, porque la red no admite conexiones entrantes.
 - **Las copias de seguridad están dentro del clúster:** protegen frente a errores y caídas de nodos, pero no frente a la pérdida del servidor Proxmox entero. En un entorno real se enviarían fuera.
 - **Todo corre en un mismo servidor físico:** los 6 nodos son virtuales, así que el hardware de Concordia es un punto único de fallo que no controlamos.
+- **PostgreSQL replicado dos veces:** CloudNativePG ya replica entre nodo-2 y nodo-3, y además Longhorn guarda 3 copias de cada volumen.
+- **Memoria justa:** con 3 GB por nodo, los workers se limitan a 6 y el escritorio de nodo-6 solo se enciende cuando hace falta.
 
 ## 13. Glosario
 
