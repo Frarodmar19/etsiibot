@@ -42,8 +42,7 @@
   register: destino
   changed_when: "'Created symlink' in destino.stderr or 'Removed' in destino.stderr"
 
-- name: lightdm apagado y sin arranque automatico
+- name: lightdm apagado
   ansible.builtin.systemd:
     name: lightdm
     state: stopped
-    enabled: false
