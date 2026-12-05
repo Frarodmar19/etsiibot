@@ -4,12 +4,12 @@
 
 **Precondiciones generales:** Los nodos K3s están en estado Ready y los pods principales de etsiibot están corriendo. Un cliente de Telegram abierto con acceso al chat del bot y la consola de nodo-1 preparada para comprobar que el trabajo pasa por la cola hacia un worker.
 
-**Herramientas de medicion:** Consola de nodo-1 para la monitorización en tiempo real de nodos y pods. Navegador en nodo-6 para poder ver la representación de Grafana en tiempo real. El cliente de Telegram y los jobs de k6.
+**Herramientas de medición:** Consola de nodo-1 para la monitorización en tiempo real de nodos y pods. Navegador en nodo-6 para poder ver la representación de Grafana en tiempo real. El cliente de Telegram y los jobs de k6.
 
 ## 2. Pruebas Funcionales (PF)
 
 ### PF-01 - Respuesta del comando /entregas
-- **Objetivo:** Comprobar que el comando entregas responde con las próximas entregras.
+- **Objetivo:** Comprobar que el comando entregas responde con las próximas entregas.
 - **Precondiciones:** Existen registros de entregas en el Google Calendar dentro de 14 días para que leer para comprobar que se consulta y formatea datos reales. Se cumplen las precondiciones generales.
 - **Pasos:**
   1. En la consola de nodo-1 tener abierto el seguimiento de pods.
@@ -17,7 +17,7 @@
   3. Abrir el chat con el bot en Telegram y enviar el comando /entregas .
   4. Esperar a la respuesta del bot y anotar la hora de llegada.
   5. Revisar el registro de la ejecución en n8n para confirmar qué nodo worker procesó la petición.
-- **Resultado Esperado:** El bot responde en el chat con el listado formateado de las próximas entregas extraídas del calendario ISC de Google Calendar sin errores. Y en n8n la ejecución consta completada por un n8n-worker.
+- **Resultado Esperado:** El bot responde en el chat con el listado formateado de las próximas entregas extraídas del calendario ICS de Google Calendar sin errores. Y en n8n la ejecución consta completada por un n8n-worker.
 - **Qué se mide:** El tiempo que tarda el bot en enviar el listado de entregas y si lo envía de forma correcta.
 - **Evidencia:**
 
@@ -70,42 +70,44 @@
   1. Abrir el escritorio visual del nodo-6 y dejar visible el dashboard de Grafana.
   2. En la consola del nodo-1 ejecutar 'kubectl get pods -n etsiibot -o wide -w' para ver como se crean y destruyen pods.
   3. Comprobar que solo hay 1 worker activo.
-  4. Anotar la hora exacta de incio.
-  4. Abrir el chat con el bot en Telegram y enviar el comando /estres 200 .
-  5. Observar la consola del nodo-1 y anotar cuando se activa el primer worker adicional.
-  6. Observar cuando el número de workers deja de crecer y anotar cuantos workers activos hay.
-  7. Anotar cuando la cola de Redis cae a 0 en Grafana
-  8. Anotar cuando el número de workers vuelve a 1
+  4. Anotar la hora exacta de inicio.
+  5. Abrir el chat con el bot en Telegram y enviar el comando /estres 200 .
+  6. Observar la consola del nodo-1 y anotar cuando se activa el primer worker adicional.
+  7. Observar cuando el número de workers deja de crecer y anotar cuantos workers activos hay.
+  8. Anotar cuando la cola de Redis cae a 0 en Grafana.
+  9. Anotar cuando el número de workers vuelve a 1.
+- **Resultado Esperado:** Activación de workers suficientes para satisfacer la demanda del sistema. Los workers bajan todos a la vez a 1 una vez la cola lleva 1 minuto vacía.
 - **Qué se mide:** Tiempo en el que se activa el primer worker adicional. Número máximo de workers activos simultáneamente. Tiempo de procesamiento de 200 solicitudes. Tiempo en el que el número de workers vuelve a ser 1.
 - **Evidencia:**
 
 ### PE-02 - Prueba de Carga k6
 - **Objetivo:** Comprobar el comportamiento del bot ante un tráfico de peticiones sostenido contra el webhook de carga con un worker fijo y ver las diferencias con el autoescalado de KEDA.
-- **Precondiciones:** El flujo carga.json está activo en n8n, "job-k6.yaml" está disponible en el nodo-1. Se cumplen las condiciones generales.
+- **Precondiciones:** El flujo carga.json está activo en n8n, pruebas/carga/job-k6.yaml está disponible. Se cumplen las condiciones generales.
 - **Pasos:**
-  1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA).
-  2. Lanzar la carga en nodo-1 con 'kubectl apply -f pruebas/carga/job-k6.yaml'
-  3. Esperar 2 minutos a que finalice la carga
-  4. Extraer las métricas con 'kubectl logs jobs/k6-carga -n etsiibot' y anotar los reultados
-  5. Eliminar el Job
-  6. Esperar a que la cola de Redis vuelva a 0
-  7. Reactivar el autoescalado de KEDA.
+  1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA) con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas="1" --overwrite'.
+  2. Lanzar la carga en nodo-1 con 'kubectl apply -f pruebas/carga/job-k6.yaml'.
+  3. Esperar 2 minutos a que finalice la carga.
+  4. Extraer las métricas con 'kubectl logs job/k6-carga -n etsiibot' y anotar los resultados.
+  5. Eliminar el Job.
+  6. Esperar a que la cola de Redis vuelva a 0.
+  7. Reactivar el autoescalado de KEDA con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas- --overwrite'.
   8. Repetir los pasos 2, 3 y 4.
-  9. Comprobar la diferecia entre ambas métricas.
+  9. Comprobar la diferencia entre ambas métricas.
+- **Resultado Esperado:** Mejora de rendimiento del sistema una vez que se activa el autoescalado de KEDA. 
 - **Qué se mide:** Peticiones por segundo, latencia y porcentaje de errores, primero con 1 worker fijo frente a escalado automático.
 - **Evidencia:**
 ## 4. Pruebas de Resiliencia (PR)
 
 ### PR-01 - Eliminación de un Worker
 - **Objetivo:** Comprobar como reacciona el sistema al eliminar un pod worker durante una carga.
-- **Precondiciones:** El flujo carga.js está activo. Se cumplen las condiciones generales.
+- **Precondiciones:** El flujo carga.json está activo. Tenemos abierto el dashboard de Grafana en nodo-6. Se cumplen las condiciones generales.
 - **Pasos:**
   1. En la consola de nodo-1 tener abierto el seguimiento de los pods.
   2. Abrir el bot de telegram y ejecutar el comando /estres 30 .
   3. Esperar a que haya al menos 2 workers levantados.
   4. Eliminar uno de los workers que esté llevando a cabo una tarea con 'kubectl delete pod <nombre-worker> -n etsiibot'.
   5. Esperar a que la cola de Redis sea 0.
-  6. Anotar el número de tareas completadas con el comando /estado desde el chat con el bot.
+  6. Anotar el número de tareas completadas desde el panel de "Completados y fallidos" de Grafana.
 - **Resultado Esperado:** Un pod worker toma la tarea que estaba ejecutando el worker eliminado, de esta forma no perdemos ejecuciones.
 - **Qué se mide:** El número de ejecuciones lanzadas frente a las completadas.
 - **Evidencia:**
@@ -115,7 +117,7 @@
 - **Precondiciones:** Tener encendido el nodo-4. Se cumplen las condiciones generales.
 - **Pasos:**
   1. En la consola de nodo-1 tener abierto el seguimiento de los pods.
-  2. Anotar la hora exacta de incio.
+  2. Anotar la hora exacta de inicio.
   3. Apagar el nodo-4 desde Proxmox.
   4. Observar en la consola del nodo-1 los pods nuevos que se activan. Por defecto Kubernetes espera unos 5 minutos antes de mover los pods de nodo.
   5. Anotar cuando se tienen los pods que tenía el nodo-4 en otros nodos.
@@ -147,7 +149,6 @@
   5. Observar en la consola de nodo-1 cómo el pod réplica pasa a ser primario y se recrea el pod eliminado.
   6. Anotar la hora en la que la réplica pasa a ser el pod primario.
   7. Enviar comandos al bot de Telegram como /estado para verficiar que n8n sigue leyendo y registrando ejecuciones.
-
 - **Resultado Esperado:** La réplica pasa a ser el pod primario en pocos segundos. El pod eliminado se vuelve a crear pero pasa a ser réplica. Y el bot sigue respondiendo en Telegram sin errores de base de datos.
 - **Qué se mide:** Tiempo que tarda el pod réplica en asumir el puesto de pod primario (Tiempo de failover).
 - **Evidencia:**
@@ -166,32 +167,34 @@
 - **Evidencia:**
 
 ### PR-06 - Reinicio de Redis
-- **Objetivo:** Comprobar que se conserva la cola de Redis al haber un reincio forzoso de esta.
-- **Precondiciones:** El flujo carga.js está activo. Redis emplea almacenamiento persistente respaldado por Longhorn. Se cumplen las condiciones generales.
+- **Objetivo:** Comprobar que se conserva la cola de Redis al haber un reinicio forzoso de esta.
+- **Precondiciones:** El flujo carga.json está activo. Redis emplea almacenamiento persistente respaldado por Longhorn. Se cumplen las condiciones generales.
 - **Pasos:**
   1. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
-  2. Abrir el chat del bot de Telegram y enviar el comando /estres 50 para generar una cola de Redis
-  3. Comprobar el número de trabajos en espera en Redis.
-  4. Anotar la hora exacta de inicio.
-  5. Eliminar el pod de Redis.
-  6. Esperar a que Kubernetes levante el nuevo pod de Redis.
-  7. Anotar la hora exacta en que se vuelve a levantar el pod de Redis.
-  8. Consultar la longitud de la cola de Redis.
+  2. Pausar los workers con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas="0" --overwrite' para que se acumule la cola.
+  3. Abrir el chat del bot de Telegram y enviar el comando /estres 50 para generar una cola de Redis
+  4. Comprobar la longitud de la cola de Redis con 'kubectl exec -n etsiibot deploy/redis -- redis-cli llen bull:jobs:wait'.
+  5. Anotar la hora exacta de inicio.
+  6. Eliminar el pod de Redis.
+  7. Esperar a que Kubernetes levante el nuevo pod de Redis.
+  8. Anotar la hora exacta en que se vuelve a levantar el pod de Redis.
+  9. Consultar la longitud de la cola de Redis.
+  10. Reanudar los workers con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas- --overwrite'.
 - **Resultado Esperado:** Los trabajos que estaban en cola se conservan.
 - **Qué se mide:** Trabajos en cola antes y después de eliminar el pod de Redis.
 - **Evidencia:**
 
 ### PR-07 - Restauración de una Copia de Seguridad
 - **Objetivo:** Comprobar el correcto funcionamiento del procedimiento completo de recuperación ante desastres restaurando una copia de seguridad de los datos del sistema.
-- **Precondiciones:** Existe una copa de seguridad válida y el procedimiento de restauración está documentado y listo en nodo-1. Se cumplen las condiciones generales.
+- **Precondiciones:** Existe una copia de seguridad válida y el procedimiento de restauración está documentado y listo en nodo-1. Se cumplen las condiciones generales.
 - **Pasos:**
   1. Verificar el estado inicial de los datos del sistema.
   2. En la consola de nodo-1 tenemos abierto el seguimiento de los pods.
   3. Anotar la hora exacta de inicio.
-  4. Lanzar el script de restauración de la copia de seguridad.
+  4. Seguir el procedimiento de backups/restaurar.md (Pasos 1 a 4).
   5. Supervisar en la consola de nodo-1 el reinicio de los servicios afectados hasta que todos los pods vuelvan a estar en estado Running.
   6. Anotar la hora exacta de finalización.
-  7. Abrir el chat con el bot de Telegram y introducir algunos comandos para ver que todo funciona correctamente.
+  7. Abrir el chat con el bot de Telegram e introducir algunos comandos para ver que todo funciona correctamente.
 - **Resultado Esperado:** El sistema se restaura al mismo estado que el guardado en la copia de seguridad, volviendo los datos almacenados en PostgreSQL, recuperando el bot su funcionamiento normal.
 - **Qué se mide:** RTO completo del proceso de restauración.
 - **Evidencia:**
