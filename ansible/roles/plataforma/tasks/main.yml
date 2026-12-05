@@ -14,6 +14,15 @@
   ansible.builtin.shell: curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
   when: not helm_bin.stat.exists
 
+- name: Ver los plugins de Helm
+  ansible.builtin.command: helm plugin list
+  register: helm_plugins
+  changed_when: false
+
+- name: Instalar el plugin diff de Helm
+  ansible.builtin.command: helm plugin install https://github.com/databus23/helm-diff
+  when: "'diff' not in helm_plugins.stdout"
+
 - name: Aplicar Longhorn
   kubernetes.core.k8s:
     src: "{{ plataforma_dir }}/k8s/longhorn/longhorn.yaml"
