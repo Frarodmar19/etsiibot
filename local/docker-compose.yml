@@ -93,6 +93,7 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus:/etc/prometheus
+      - ../monitorizacion/alertas:/etc/prometheus/alertas:ro
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.enable-lifecycle
