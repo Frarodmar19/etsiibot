@@ -94,7 +94,7 @@
   8. Repetir los pasos 2, 3 y 4.
   9. Comprobar la diferencia entre ambas métricas.
 - **Resultado Esperado:** Mejora de rendimiento del sistema una vez que se activa el autoescalado de KEDA. 
-- **Qué se mide:** Peticiones por segundo, latencia y porcentaje de errores, primero con 1 worker fijo frente a escalado automático.
+- **Qué se mide:** Respecto a k6, el webhook aguanta el ritmo sin cometer errores. Desde Grafana el tiempo hasta que la cola de Redis vuelve a 0 con un worker frente a con KEDA.
 - **Evidencia:**
 ## 4. Pruebas de Resiliencia (PR)
 
