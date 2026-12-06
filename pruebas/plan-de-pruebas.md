@@ -228,4 +228,21 @@
 - **Qué se mide:** Coherencia y sincronización de las gráficas con el estado del sistema.
 - **Evidencia:**
 
-
+## Tabla de Resultados:
+| ID | Prueba | Fecha | Resultado | Medida | Evidencia | Observaciones |
+|---|---|---|---|---|---|---|
+| **PF-01** | `/entregas` responde con las próximas entregas | | | | | |
+| **PF-02** | `/resumen` responde con titulares | | | | | |
+| **PF-03** | `/estado` responde con datos reales del clúster | | | | | |
+| **PF-04** | El aviso diario de entregas llega al grupo | | | | | |
+| **PE-01** | `/estres 200` desde Telegram | | | | | |
+| **PE-02** | Carga sostenida con k6 contra el webhook | | | | | |
+| **PR-01** | Borrar un pod worker durante una carga | | | | | |
+| **PR-02** | Apagar un nodo agente (`nodo-4`) desde Proxmox | | | | | |
+| **PR-03** | Apagar un nodo servidor (`nodo-3`) | | | | | |
+| **PR-04** | Borrar el pod primario de PostgreSQL | | | | | |
+| **PR-05** | Borrar el pod de `n8n main` | | | | | |
+| **PR-06** | Reiniciar Redis | | | | | |
+| **PR-07** | Restaurar una copia de seguridad (T42, con R4) | | | | | |
+| **PM-01** | Al apagar un nodo llega `NodoNoDisponible` a Telegram y después el "resuelto" | | | | | |
+| **PM-02** | Durante PE-01 se ve en Grafana la cola subir y los workers aumentar | | | | | |
