@@ -47,7 +47,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: k6
-          image: grafana/k6
+          image: grafana/k6:2.4.0
           command: ["k6", "run", "/scripts/carga.js"]
           env:
             - name: URL_CARGA
