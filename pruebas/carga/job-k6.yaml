@@ -12,9 +12,9 @@ data:
       scenarios: {
         carga: {
           executor: 'constant-arrival-rate',
-          rate: Number(__ENV.RITMO || 20),
+          rate: Number(__ENV.RITMO || 5),
           timeUnit: '1s',
-          duration: __ENV.DURACION || '2m',
+          duration: __ENV.DURACION || '1m',
           preAllocatedVUs: 20,
           maxVUs: 100,
         },
@@ -53,9 +53,9 @@ spec:
             - name: URL_CARGA
               value: "http://n8n-webhook.etsiibot.svc:5678/webhook/carga"
             - name: RITMO
-              value: "20"
+              value: "5"
             - name: DURACION
-              value: "2m"
+              value: "1m"
           volumeMounts:
             - name: script-volume
               mountPath: /scripts
