@@ -86,7 +86,7 @@
 - **Pasos:**
   1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA) con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas="1" --overwrite'.
   2. Lanzar la carga en nodo-1 con 'kubectl apply -f pruebas/carga/job-k6.yaml'.
-  3. Esperar 2 minutos a que finalice la carga.
+  3. Esperar 1 minutos a que finalice la carga.
   4. Extraer las métricas con 'kubectl logs job/k6-carga -n etsiibot' y anotar los resultados.
   5. Eliminar el Job.
   6. Esperar a que la cola de Redis vuelva a 0.
