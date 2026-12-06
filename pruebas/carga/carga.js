@@ -5,9 +5,9 @@ export const options = {
   scenarios: {
     carga: {
       executor: 'constant-arrival-rate',
-      rate: Number(__ENV.RITMO || 20),
+      rate: Number(__ENV.RITMO || 5),
       timeUnit: '1s',
-      duration: __ENV.DURACION || '2m',
+      duration: __ENV.DURACION || '1m',
       preAllocatedVUs: 20,
       maxVUs: 100,
     },

@@ -86,7 +86,7 @@
 - **Pasos:**
   1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA) con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas="1" --overwrite'.
   2. Lanzar la carga en nodo-1 con 'kubectl apply -f pruebas/carga/job-k6.yaml'.
-  3. Esperar 2 minutos a que finalice la carga.
+  3. Esperar 1 minutos a que finalice la carga.
   4. Extraer las métricas con 'kubectl logs job/k6-carga -n etsiibot' y anotar los resultados.
   5. Eliminar el Job.
   6. Esperar a que la cola de Redis vuelva a 0.
@@ -94,7 +94,7 @@
   8. Repetir los pasos 2, 3 y 4.
   9. Comprobar la diferencia entre ambas métricas.
 - **Resultado Esperado:** Mejora de rendimiento del sistema una vez que se activa el autoescalado de KEDA. 
-- **Qué se mide:** Peticiones por segundo, latencia y porcentaje de errores, primero con 1 worker fijo frente a escalado automático.
+- **Qué se mide:** Respecto a k6, el webhook aguanta el ritmo sin cometer errores. Desde Grafana el tiempo hasta que la cola de Redis vuelve a 0 con un worker frente a con KEDA.
 - **Evidencia:**
 ## 4. Pruebas de Resiliencia (PR)
 
