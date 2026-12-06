@@ -1,4 +1,7 @@
 # Guión de la demo
+**Duración de la demo:** 10 minutos.
+
+
 | Tiempo | Qué se ve en pantalla | Qué se hace | Qué se dice |
 |---|---|---|---|
 | 0:00-0:30 | Diagrama de arquitectura | — | Qué vamos a demostrar |
@@ -10,4 +13,11 @@
 | 8:30-9:15 | Telegram | Alerta "resuelto" al volver el nodo | Notificaciones |
 | 9:15-10:00 | Diagrama o resumen | — | Cierre: qué se ha demostrado |
 
-## 00:00-00:30:
+## Del minuto 00:00 al 00:30 :
+## Del minuto 00:30 al01:30 :
+## Del minuto 01:30 al 03:00 :
+## Del minuto 03:00 al 05:30 :
+## Del minuto 05:30 al 07:00 :
+## Del minuto 07:00 al 08:30 :
+## Del minuto 08:30 al 09:15 :
+## Del minuto 09:15 al 10:00 :
