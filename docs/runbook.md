@@ -3,16 +3,20 @@ En este documento se redactan todos los comandos para realizar consultas y opera
 
 Cada operación indica cuándo usarla, los comandos y cómo comprobar que ha ido bien. Para entender cómo está montado el sistema, consulta [notas-tecnicas.md](notas-tecnicas.md).
 
-| Operación |
-|---|
-| [1. Ver el estado general](#1-ver-el-estado-general) |
-| [2. Ver los logs de un componente](#2-ver-los-logs-de-un-componente) |
-| [3. Reiniciar un componente](#3-reiniciar-un-componente) |
-| [4. Escalar los workers a mano](#4-escalar-los-workers-a-mano) |
-| [5. Forzar una copia de seguridad](#5-forzar-una-copia-de-seguridad) |
-| [6. Restaurar una copia](#6-restaurar-una-copia) |
-| [7. Comprobar el estado de PostgreSQL](#7-comprobar-el-estado-de-postgresql) |
-| [Qué hacer cuando salta una alerta](#qué-hacer-cuando-salta-una-alerta) |
+## Índice
+
+- [1. Ver el estado general](#1-ver-el-estado-general)
+- [2. Ver los logs de un componente](#2-ver-los-logs-de-un-componente)
+- [3. Reiniciar un componente](#3-reiniciar-un-componente)
+- [4. Escalar los workers a mano](#4-escalar-los-workers-a-mano)
+- [5. Forzar una copia de seguridad](#5-forzar-una-copia-de-seguridad)
+- [6. Restaurar una copia](#6-restaurar-una-copia)
+- [7. Comprobar el estado de PostgreSQL](#7-comprobar-el-estado-de-postgresql)
+- [Qué hacer cuando salta una alerta](#qué-hacer-cuando-salta-una-alerta)
+  - [N8nNoResponde](#n8nnoresponde)
+  - [ColaAcumulada](#colaacumulada)
+  - [EjecucionesFallidas](#ejecucionesfallidas)
+  - [NodoNoDisponible](#nodonodisponible)
 
 ---
 
@@ -39,9 +43,9 @@ kubectl get pods -A
 
 | Componente | Qué hace |
 |---|---|
-| `n8n-main` | Editor de n8n y gestión de los flujos |
-| `n8n-webhook` | Recibe las llamadas de Telegram |
-| `n8n-worker` | Ejecuta los flujos (de 1 a 6 copias) |
+| `n8n-main` | Editor de n8n y gestión de los flujos, lee los mensajes de Telegram y lanza los avisos programados. |
+| `n8n-webhook` | Recibe las llamadas HTTP internas |
+| `n8n-worker` | Ejecuta los flujos (de 1 a 6 réplicas) |
 | `redis` | Cola de trabajos pendientes |
 
 ```bash
