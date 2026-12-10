@@ -1,53 +1,75 @@
-# Guión de la demo
-**Duración de la demo:** 10 minutos.
+# Guion de la demo
 
+**Duración:** 10 minutos como máximo.
 
-| Tiempo | Qué se ve en pantalla | Qué se hace | Qué se dice |
+**Grabación:** el 10 de diciembre, con nodo-1 caído por un incidente real (el almacenamiento del grupo en Proxmox se llenó y la MV quedó congelada). Los bloques 1 a 6 y el 8 se graban ese día desde la consola de nodo-2; el bloque 7 se graba cuando nodo-1 vuelve. Grafana y n8n se abren con la IP de nodo-2 (`192.168.120.70`).
+
+## Reparto
+
+Todo se graba en una sola pantalla, la del PC de R1, porque la consola de Proxmox no admite bien dos sesiones abiertas a la vez en la misma MV.
+
+| Quién | Durante la grabación | Después |
+|---|---|---|
+| **R1 (Fran)** | Graba la pantalla (OBS o Win + G). Ejecuta los comandos en la consola de nodo-2 y envía los comandos del bot desde Telegram Desktop. Mantiene a la vista Grafana (escritorio de nodo-6) | Pasa el vídeo en bruto a R5 por Teams. Graba el clip del bloque de las 8:30 cuando vuelva nodo-1 |
+| **R5 (Alfonso)** | Lleva el guion y marca cuándo empieza cada bloque. Cronometra y apunta la hora de inicio y fin de cada bloque y de cada espera que haya que acelerar o cortar. Comprueba que en pantalla se ve lo que dice la voz en off | Graba la voz en off, edita (une los bloques, acelera las esperas, añade la diapositiva de cierre), exporta el vídeo final de 10 minutos como máximo y, aparte, el fragmento de 1-2 minutos de escalado y failover para la diapositiva 14 (R8) |
+
+Antes de empezar: cerrar notificaciones del PC, poner Telegram y Proxmox a pantalla partida, aumentar el tamaño de letra de la consola y hacer `clear` en nodo-2.
+
+| Tiempo | En pantalla | Qué se hace | Qué se cuenta |
 |---|---|---|---|
 | 0:00-0:30 | Diagrama de arquitectura | — | Qué vamos a demostrar |
-| 0:30-1:30 | Consola de nodo-1 | 'kubectl get nodes', 'kubectl get pods -n etsiibot -o wide' | 6 nodos, qué corre en cada uno |
-| 1:30-3:00 | Telegram + Grafana | `/entregas`, `/resumen`, `/estado` | El bot funcionando y cómo cada comando es un trabajo en la cola |
-| 3:00-5:30 | Grafana (cola y workers) + Telegram | `/estres 300` | La cola sube, los workers pasan de 1 a 6, la cola se vacía y bajan |
-| 5:30-7:00 | Proxmox + consola | Apagar nodo-4 | Los pods se mueven a otro nodo; llega la alerta |
-| 7:00-8:30 | Consola + Telegram | Borrar el primario de PostgreSQL y usar `/estado` | Failover: la réplica toma el relevo y el bot sigue |
-| 8:30-9:15 | Telegram | Alerta "resuelto" al volver el nodo | Notificaciones |
-| 9:15-10:00 | Diagrama o resumen | — | Cierre: qué se ha demostrado |
+| 0:30-1:30 | Consola de nodo-2 | `kubectl get nodes`, `kubectl get pods -n etsiibot -o wide` | 6 nodos, uno caído, y qué corre en cada uno |
+| 1:30-3:00 | Telegram + Grafana | `/entregas`, `/resumen`, `/estado` | El bot funcionando y cómo cada comando es una ejecución en la cola |
+| 3:00-5:00 | Grafana + Telegram | `/estres 200` | La cola sube, los workers pasan de 1 a 6, la cola se vacía y bajan |
+| 5:00-6:30 | Telegram + consola | Alerta recibida y eventos del clúster | Caída real de un nodo servidor: alerta y pods reubicados |
+| 6:30-8:30 | Consola + Telegram | Borrar el primario de PostgreSQL y `/estado` | Failover: la réplica toma el relevo y el bot sigue |
+| 8:30-9:15 | Consola + Telegram | nodo-1 vuelve | El nodo se reincorpora y llega el "Resuelto" |
+| 9:15-10:00 | Diapositiva de resumen | — | Cierre: qué se ha demostrado |
 
-## Del minuto 00:00 al 00:30 - Qué vamos a mostrar:
-- **En pantalla:** Diagrama de la arquitectura.
-- **Acción:** Ninguna.
-- **Voz en off:** Bienvenidos a la demostración de ETSIIBot, en los próximos diez minutos vamos a comprobar cuatro pilares del sistema: cómo está repartido el clúster de seis nodos, el funcionamiento del bot y su cola en tiempo real, el autoescalado automático bajo carga con KEDA y su capacidad de recuperación ante fallos reales con alertas en Telegram.
-  
-## Del minuto 00:30 al 01:30 - Estructura del clúster:
-- **En pantalla:** Consola de nodo-1.
-- **Acción:** Empleamos los comandos 'kubectl get nodes', 'kubectl get pods -n etsiibot -o wide' para ver los nodos y la información de cada pod.
-- **Voz en off:** Empezamos viendo la estructura de nuestro clúster desde nodo-1. Nuestro sistema se compone de 6 nodos, dentro de los nodos hemos dividido dos grupos, por un lado tenemos los nodos servidor que van de los nodos 1 al 3 y por otro lado los nodos agentes que van del 4 al 6. En nodo-1 tenemos alojados n8n-main y Redis. En nodo-2 y nodo-3 se reparten el pod primario y réplica de PostgreSQL. En los nodos 4 y 5 tenemos los pods workers que ejecutan los flujos y en particular en nodo-5 también tenemos desplegado Grafana. Y finalmente en el nodo-6 tenemos Prometheus y Alertmanager.
-  
-## Del minuto 01:30 al 03:00 - Comandos del bot:
-- **En pantalla:** Pantalla dividida, por un lado tenemos Telegram y por otro la interfaz gráfica de Grafana (desde el nodo-6).
-- **Acción:** Enviamos al bot los comandos /entregas, /resumen y /estado de forma sucesiva.
-- **Voz en off:** Ahora pasamos a probar los distintos comandos del bot de Telegram. Mientras tanto podemos observar en Grafana las ejecuciones de las tareas. Como Concordia no acepta tráfico externo entrante, n8n-main recoge los mensajes mediante polling, los encola en Redis y un pod worker se encarga al momento de la tarea correspondiente actualizando las métricas de Grafana al momento. Con /entregas consultamos las entregas de los próximos 14 días, /resumen nos ofrece un listado de titulares tecnológicos y /estado consultamos directamente Prometheus para conocer el estado del clúster.
-  
-## Del minuto 03:00 al 05:30 - Prueba de escalado automático:
-- **En pantalla:** Pantalla dividida, por un lado tenemos Telegram y por otro la interfaz gráfica de Grafana.
-- **Acción:** Enviamos al bot el comando /estres 200 y esperamos hasta que la cola de Redis se vacíe y KEDA reduzca los workers a 1.
-- **Voz en off:** Ahora vamos a probar el escalado automático del bot ante una gran demanda de solicitudes simultáneas. Para ello empleamos el comando /estres 200 que introduce 200 trabajos simultáneos en Redis. Al crecer la cola en Grafana, KEDA levanta nuevos pods de n8n-worker que van desde un mínimo de 1 hasta un máximo de 6. Una vez que la cola se vacía tenemos que esperar un minuto de enfriamiento hasta que se apaguen todos los workers salvo 1, liberando así recursos que no son necesarios en el momento. Dejamos ese minuto de tiempo prudencial para asegurarnos de que no son necesarios esos workers por el momento.
+## Del minuto 0:00 al 0:30 · Qué vamos a mostrar
 
-## Del minuto 05:30 al 07:00 - Caída de un nodo agente y alertas:
-- **En pantalla:** Pantalla dividida por un lado tenemos Proxmox que cuando apaguemos nodo-4 lo cambiamos por el chat de Telegram y por otro lado la consola de nodo-1.
-- **Acción:** Mostramos los pods activos en nodo-4, apagamos nodo-4 desde Proxmox y esperamos a que Kubernetes reprograme los pods en otros nodos y la alerta de NodoNoDisponible.
-- **Voz en off:** Pasamos ahora a la prueba de resiliencia donde veremos como actúa el clúster ante la caída de un nodo, en este caso un nodo agente. Primero comprobamos que pods están corriendo en nodo-4 para ver posteriormente que se trasladan de forma satisfactoria al nodo otros nodos agentes una vez que apaguemos este nodo. Apagamos el nodo-4 y tras el unos dos minutos de espera podemos ver en el chat de Telegram que Alertmanager nos envía la alerta NodoNoDisponible. Además esperando unos 5 minutos desde que apagamos el nodo-4. este es el tiempo por defecto de Kubernetes, vemos que efectivamente los pods que antes estaban en el nodo-4 han pasado a nodo-5 otro nodo agente, van a este en particular y no se reparten entre este y el nodo-6 porque los workers y Webhook tienen afinidad preferida por los nodos workers. No van a los nodos servidor porque están protegidos para el plano de control y la base de datos. (Aceleramos en edición los tiempos de espera para encajar la grabación con el tiempo del bloque).
-## Del minuto 07:00 al 08:30 - Failover automático de PostgreSQL:
-- **En pantalla:** Pantalla dividida, por un lado tenemos la consola de nodo-1 y por otro lado Telegram.
-- **Acción:** Listamos los pods de PostgreSQL con su rol y borramos el pod primario e inmediatamente después le mandamos al bot por telegram el comando /estado
-- **Voz en off:** Ahora vamos a simular un fallo en la base de datos. Primero vemos cuales son los pods que están relacionados con PostgreSQL junto con sus roles pues aquí lo que queremos es borrar el primario y ver como la réplica toma el papel de primario. Una vez localizado el pod primario lo eliminamos y pasados unos minutos vemos como la  réplica ha sido promocionada a primario y se ha levantado el mismo pod que hemos eliminado previamente pero esta vez como réplica para mantener la redundancia del clúster. Ahora lanzamos el comando /estado en Telegram para comprobar que efectivamente n8n sigue leyendo y registrando ejecuciones con total normalidad. (Aceleramos el vídeo para no salirnos del tiempo)
+- **En pantalla:** diagrama de la arquitectura.
+- **Acción:** ninguna.
+- **Voz en off:** Bienvenidos a la demostración de ETSIIBot. En los próximos diez minutos vamos a comprobar cuatro cosas: cómo está repartido el clúster de seis nodos, el funcionamiento del bot y su cola, el escalado automático bajo carga con KEDA y la recuperación ante fallos, con avisos en Telegram. Además, el día de la grabación tuvimos una caída real de un nodo, así que la usaremos para enseñar cómo responde el sistema.
 
-## Del minuto 08:30 al 09:15 - Recuperación de nodo y cierre de alerta:
-- **En pantalla:** Pantalla dividida, por un lado tenemos la consola de nodo-1 y por otro lado Telegram.
-- **Acción:** Esperamos a que nodo-4 pase a estar en estado Ready y mostramos por Telegram la notificación de cierre.
-- **Voz en off:** Para no perder tiempo en la demo hemos vuelto a levantar el nodo-4 en Proxmox. Vemos ahora desde la consola de nodo-1 que nodo-4 vuelve a estar en estado Ready y se ha reincorporado al clúster. Por tanto Prometheus cierra la incidencia de tener un nodo no disponible y Alertmanager nos avisa el grupo de Telegram que se ha resuelto esta incidencia a través de la alerta resuelta.
-  
-## Del minuto 09:15 al 10:00 :
-- **En pantalla:** Diapositiva final de resumen preparada por R5.
-- **Acción:** Ninguna.
-- **Voz en off:** Por resumir esta demostración, con estas pruebas queda demostrado que ETSIIBot funciona de extremo a extremo. Hemos visto cómo una arquitectura distribuida en seis nodos es capaz de ofrecer métricas en directo, escalar automáticamente hasta seis workers con KEDA y recuperarse sola tanto de la caída de un nodo como de un fallo en PostgreSQL, manteniéndonos siempre informados por Telegram.
+## Del minuto 0:30 al 1:30 · Estructura del clúster
+
+- **En pantalla:** consola de nodo-2.
+- **Acción:** `kubectl get nodes` y `kubectl get pods -n etsiibot -o wide`.
+- **Voz en off:** El clúster tiene seis nodos. Del 1 al 3 son nodos servidor: forman el plano de control y guardan el estado del clúster en etcd. Del 4 al 6 son nodos agente. Como se ve, nodo-1 aparece como NotReady: el almacenamiento de nuestro grupo en Proxmox se llenó por los snapshots y la máquina quedó congelada. Aun así, el clúster sigue funcionando, porque etcd necesita mayoría y nodo-2 y nodo-3 la mantienen. Normalmente n8n-main y Redis están en nodo-1; ahora Kubernetes los ha movido a nodo-3. Las dos instancias de PostgreSQL están en nodo-2 y nodo-3, los workers de n8n en nodo-4 y nodo-5, y Prometheus y Alertmanager en nodo-6.
+
+## Del minuto 1:30 al 3:00 · Comandos del bot
+
+- **En pantalla:** Telegram a un lado y Grafana al otro.
+- **Acción:** enviar `/entregas`, `/resumen` y `/estado`, uno detrás de otro.
+- **Voz en off:** Como Concordia no acepta conexiones desde fuera, n8n-main pregunta a Telegram cada cinco segundos si hay mensajes nuevos. Cada comando se encola en Redis y lo ejecuta un worker libre; en Grafana se ven las ejecuciones completadas. Con /entregas vemos las entregas de los próximos 14 días, con /resumen los titulares de Xataka y Hacker News, y /estado consulta Prometheus: ahora indica cinco nodos disponibles, porque nodo-1 sigue caído.
+
+## Del minuto 3:00 al 5:00 · Escalado automático
+
+- **En pantalla:** Telegram a un lado y Grafana al otro.
+- **Acción:** enviar `/estres 200` y esperar a que la cola se vacíe y vuelva a haber un worker. La espera se acelera en la edición.
+- **Voz en off:** Con /estres 200 encolamos 200 trabajos en una ráfaga de pocos segundos. KEDA mira la longitud de la cola en Redis y pide un worker por cada cinco trabajos en espera, de uno a seis. En Grafana vemos cómo la cola sube, los workers pasan de uno a seis repartidos entre nodo-4 y nodo-5, y la cola se vacía en menos de un minuto. Cuando lleva un minuto vacía, KEDA retira los workers sobrantes, que terminan sus trabajos antes de cerrarse, y volvemos a uno.
+
+## Del minuto 5:00 al 6:30 · Caída de un nodo servidor y alerta
+
+- **En pantalla:** Telegram a un lado y la consola de nodo-2 al otro.
+- **Acción:** enseñar en el grupo la alerta `NodoNoDisponible` de nodo-1 y ejecutar `kubectl get events -A --sort-by=.lastTimestamp | grep -i -E "nodo-1|evict|NodeNotReady" | tail -10`.
+- **Voz en off:** Esta es la caída real de nodo-1. A los dos minutos de dejar de responder, Prometheus disparó la alerta NodoNoDisponible y Alertmanager la envió a Telegram. Kubernetes espera unos cinco minutos antes de dar un nodo por perdido, para no mover pods por un corte de red breve; después volvió a crear en otros nodos lo que corría en nodo-1. Para acelerarlo, forzamos el borrado de los pods que se quedaron atrapados en el nodo caído. En ese momento vimos también un punto débil: el DNS interno del clúster tenía una sola copia y estaba en nodo-1, así que mientras no volvió a arrancar en otro nodo, los servicios no se encontraban entre sí.
+
+## Del minuto 6:30 al 8:30 · Failover de PostgreSQL
+
+- **En pantalla:** consola de nodo-2 a un lado y Telegram al otro.
+- **Acción:** `kubectl get pods -n etsiibot -l cnpg.io/cluster=pg-n8n -L cnpg.io/instanceRole`, borrar el pod que aparece como `primary` y seguir los cambios con `-w`. Cuando la otra instancia aparezca como `primary`, enviar `/estado`. La espera se acelera en la edición.
+- **Voz en off:** Ahora simulamos un fallo en la base de datos. CloudNativePG mantiene dos instancias de PostgreSQL en nodos distintos: una primaria y una réplica. Borramos el pod primario. Antes de pararse, PostgreSQL espera a que n8n cierre sus conexiones, y en cuanto se apaga, CloudNativePG promociona la réplica a primaria; en nuestras pruebas, todo el proceso tarda unos tres minutos. El pod borrado vuelve a crearse con el mismo nombre, esta vez como réplica. n8n se conecta siempre al servicio pg-n8n-rw, que apunta a la primaria, así que no hay que cambiar nada: lanzamos /estado y el bot responde con normalidad.
+
+## Del minuto 8:30 al 9:15 · Vuelta de nodo-1 y cierre de la alerta
+
+- **En pantalla:** consola a un lado y Telegram al otro.
+- **Acción:** (se graba cuando nodo-1 vuelve) `kubectl get nodes` con los seis nodos en `Ready` y el mensaje "Resuelto" en el grupo.
+- **Voz en off:** Una vez liberado el espacio, nodo-1 volvió a arrancar y se reincorporó al clúster sin hacer nada más: Kubernetes lo marca como Ready, Longhorn reconstruye sus réplicas y Alertmanager avisa en Telegram de que la incidencia se ha resuelto.
+
+## Del minuto 9:15 al 10:00 · Cierre
+
+- **En pantalla:** diapositiva de resumen.
+- **Acción:** ninguna.
+- **Voz en off:** Con esta demostración hemos visto que ETSIIBot funciona de extremo a extremo sobre un clúster de seis nodos: el bot responde, el sistema escala solo de uno a seis workers según la cola, y se recupera de la caída de la base de datos y de la de un nodo servidor real, avisándonos siempre por Telegram.
