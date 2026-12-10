@@ -86,14 +86,14 @@
 - **Pasos:**
   1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA) con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas="1" --overwrite'.
   2. Lanzar la carga en nodo-1 con 'kubectl apply -f pruebas/carga/job-k6.yaml'.
-  3. Esperar 1 minutos a que finalice la carga.
+  3. Esperar 1 minuto a que finalice la carga.
   4. Extraer las métricas con 'kubectl logs job/k6-carga -n etsiibot' y anotar los resultados.
   5. Eliminar el Job.
   6. Esperar a que la cola de Redis vuelva a 0.
   7. Reactivar el autoescalado de KEDA con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas- --overwrite'.
   8. Repetir los pasos 2, 3 y 4.
   9. Comprobar la diferencia entre ambas métricas.
-- **Resultado Esperado:** Mejora de rendimiento del sistema una vez que se activa el autoescalado de KEDA. 
+- **Resultado Esperado:** Con KEDA la cola se vacía bastante antes que con 1 worker fijo, y el webhook responde sin errores en los dos casos.
 - **Qué se mide:** Respecto a k6, el webhook aguanta el ritmo sin cometer errores. Desde Grafana el tiempo hasta que la cola de Redis vuelve a 0 con un worker frente a con KEDA.
 - **Evidencia:**
 ## 4. Pruebas de Resiliencia (PR)
@@ -228,4 +228,21 @@
 - **Qué se mide:** Coherencia y sincronización de las gráficas con el estado del sistema.
 - **Evidencia:**
 
-
+## Tabla de Resultados:
+| ID | Prueba | Fecha | Resultado | Medida | Evidencia | Observaciones |
+|---|---|---|---|---|---|---|
+| **PF-01** | `/entregas` responde con las próximas entregas | | | | | |
+| **PF-02** | `/resumen` responde con titulares | | | | | |
+| **PF-03** | `/estado` responde con datos reales del clúster | | | | | |
+| **PF-04** | El aviso diario de entregas llega al grupo | | | | | |
+| **PE-01** | `/estres 200` desde Telegram | | | | | |
+| **PE-02** | Carga sostenida con k6 contra el webhook | | | | | |
+| **PR-01** | Borrar un pod worker durante una carga | | | | | |
+| **PR-02** | Apagar un nodo agente (`nodo-4`) desde Proxmox | | | | | |
+| **PR-03** | Apagar un nodo servidor (`nodo-3`) | | | | | |
+| **PR-04** | Borrar el pod primario de PostgreSQL | | | | | |
+| **PR-05** | Borrar el pod de `n8n main` | | | | | |
+| **PR-06** | Reiniciar Redis | | | | | |
+| **PR-07** | Restaurar una copia de seguridad (T42, con R4) | | | | | |
+| **PM-01** | Al apagar un nodo llega `NodoNoDisponible` a Telegram y después el "resuelto" | | | | | |
+| **PM-02** | Durante PE-01 se ve en Grafana la cola subir y los workers aumentar | | | | | |
