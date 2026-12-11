@@ -151,7 +151,7 @@
   7. Enviar comandos al bot de Telegram como /estado para verficiar que n8n sigue leyendo y registrando ejecuciones.
 - **Resultado Esperado:** La réplica pasa a ser el pod primario en pocos segundos. El pod eliminado se vuelve a crear pero pasa a ser réplica. Y el bot sigue respondiendo en Telegram sin errores de base de datos.
 - **Qué se mide:** Tiempo que tarda el pod réplica en asumir el puesto de pod primario (Tiempo de failover).
-- **Evidencia:**
+- **Evidencia:** evidencias/PR-04_estado.png y evidencias/PR-04_failover.png
 
 ### PR-05 - Eliminación del Pod n8n main
 - **Objetivo:** Comprobar que Kubernetes crea automáticamente el pod de n8n-main tras haber sido eliminado.
@@ -226,23 +226,23 @@
   2. Observar como varía las gráficas en Grafana.
 - **Resultado Esperado:** Las gráficas en Grafana se actualizan en tiempo real con el número de workers que se va activando y con la variación de la cola de Redis.
 - **Qué se mide:** Coherencia y sincronización de las gráficas con el estado del sistema.
-- **Evidencia:**
+- **Evidencia:** 
 
 ## Tabla de Resultados:
-| ID | Prueba | Fecha | Resultado | Medida | Evidencia | Observaciones |
+| ID | Prueba | Fecha | Resultado | Medida | Observaciones |
 |---|---|---|---|---|---|---|
-| **PF-01** | `/entregas` responde con las próximas entregas | | | | | |
-| **PF-02** | `/resumen` responde con titulares | | | | | |
-| **PF-03** | `/estado` responde con datos reales del clúster | | | | | |
-| **PF-04** | El aviso diario de entregas llega al grupo | | | | | |
-| **PE-01** | `/estres 200` desde Telegram | | | | | |
-| **PE-02** | Carga sostenida con k6 contra el webhook | | | | | |
-| **PR-01** | Borrar un pod worker durante una carga | | | | | |
-| **PR-02** | Apagar un nodo agente (`nodo-4`) desde Proxmox | | | | | |
-| **PR-03** | Apagar un nodo servidor (`nodo-3`) | | | | | |
-| **PR-04** | Borrar el pod primario de PostgreSQL | | | | | |
-| **PR-05** | Borrar el pod de `n8n main` | | | | | |
-| **PR-06** | Reiniciar Redis | | | | | |
-| **PR-07** | Restaurar una copia de seguridad (T42, con R4) | | | | | |
-| **PM-01** | Al apagar un nodo llega `NodoNoDisponible` a Telegram y después el "resuelto" | | | | | |
-| **PM-02** | Durante PE-01 se ve en Grafana la cola subir y los workers aumentar | | | | | |
+| **PF-01** | `/entregas` responde con las próximas entregas | | | | - |
+| **PF-02** | `/resumen` responde con titulares | | | | - |
+| **PF-03** | `/estado` responde con datos reales del clúster | | | | - |
+| **PF-04** | El aviso diario de entregas llega al grupo | | | | - |
+| **PE-01** | `/estres 200` desde Telegram | | | | - |
+| **PE-02** | Carga sostenida con k6 contra el webhook | | | | - |
+| **PR-01** | Borrar un pod worker durante una carga | | | | - |
+| **PR-02** | Apagar un nodo agente (`nodo-4`) desde Proxmox | 11/12/26 | | |Salen los pods de nodo-4 como Terminanting sin desaparecer hasta que se vuelve a encender |
+| **PR-03** | Apagar un nodo servidor (`nodo-3`) | | | | |
+| **PR-04** | Borrar el pod primario de PostgreSQL | | | | |
+| **PR-05** | Borrar el pod de `n8n main` | | | | |
+| **PR-06** | Reiniciar Redis | | | | |
+| **PR-07** | Restaurar una copia de seguridad (T42, con R4) | | | | |
+| **PM-01** | Al apagar un nodo llega `NodoNoDisponible` a Telegram y después el "resuelto" | | | | Si se apaga el nodo-6 no llega mensaje porque es el nodo donde está desplegado Alertmanager|
+| **PM-02** | Durante PE-01 se ve en Grafana la cola subir y los workers aumentar | | | | - |
