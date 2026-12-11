@@ -136,7 +136,7 @@
   5. Ejecutar comandos de administración con la cabecera 'kubectl ...' desde nodo-1.
 - **Resultado Esperado:** El clúster sigue respondiendo (quórum de etcd con 2 de 3).
 - **Qué se mide:** kubectl sigue funcionando desde nodo-1.
-- **Evidencia:**
+- **Evidencia:** evidencias/PR-03_nodo-3_apagado.png
 
 ### PR-04 - Eliminación del Pod Primario PostgreSQL
 - **Objetivo:** Comprobar la disponibilidad de la capa de persistencia, verficando que al eliminar el pod primario de PostgreSQL la réplica asume el rol de pod primario.
@@ -216,7 +216,7 @@
   9. Anotar la hora exacta en que llega la alerta.
 - **Resultado Esperado:** Alertmanager dispara ambas alertas poco tiempo después de haber apagado y encendido el nodo-4.
 - **Qué se mide:** Tiempo de detección y notificación de la caída y recuperación de un nodo.
-- **Evidencia:** 
+- **Evidencia:** evidencias/PM-01_mensaje_telegram.png
   
 ### PM-02 - Repercusión del Tráfico en Grafana
 - **Objetivo:** Comprobar que Grafana muestra la cola subir y el número de workers aumentar en PE-01.
@@ -226,7 +226,7 @@
   2. Observar como varía las gráficas en Grafana.
 - **Resultado Esperado:** Las gráficas en Grafana se actualizan en tiempo real con el número de workers que se va activando y con la variación de la cola de Redis.
 - **Qué se mide:** Coherencia y sincronización de las gráficas con el estado del sistema.
-- **Evidencia:** eviodencias/PM-02_aumento_cola_workers.png
+- **Evidencia:** evidencias/PM-02_aumento_cola_workers.png
 
 ## Tabla de Resultados:
 | ID | Prueba | Fecha | Resultado | Medida | Observaciones |
