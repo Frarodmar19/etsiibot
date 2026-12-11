@@ -164,7 +164,7 @@
   5. Anotar la hora cuando el pod de n8n-main vuelva a estar en estado Running.
 - **Resultado Esperado:** Kubernetes vuelve a crear el pod de n8n-main en pocos segundos.
 - **Qué se mide:** El tiempo que tarda en levantarse un nuevo pod de n8n-main.
-- **Evidencia:**
+- **Evidencia:** evidencias/PR-05_eliminacion_creacion_n8nmain.png
 
 ### PR-06 - Reinicio de Redis
 - **Objetivo:** Comprobar que se conserva la cola de Redis al haber un reinicio forzoso de esta.
@@ -182,7 +182,7 @@
   10. Reanudar los workers con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas- --overwrite'.
 - **Resultado Esperado:** Los trabajos que estaban en cola se conservan.
 - **Qué se mide:** Trabajos en cola antes y después de eliminar el pod de Redis.
-- **Evidencia:**
+- **Evidencia:** evidencias/PR-06_reinicio_redis.png
 
 ### PR-07 - Restauración de una Copia de Seguridad
 - **Objetivo:** Comprobar el correcto funcionamiento del procedimiento completo de recuperación ante desastres restaurando una copia de seguridad de los datos del sistema.
@@ -216,7 +216,7 @@
   9. Anotar la hora exacta en que llega la alerta.
 - **Resultado Esperado:** Alertmanager dispara ambas alertas poco tiempo después de haber apagado y encendido el nodo-4.
 - **Qué se mide:** Tiempo de detección y notificación de la caída y recuperación de un nodo.
-- **Evidencia:**
+- **Evidencia:** 
   
 ### PM-02 - Repercusión del Tráfico en Grafana
 - **Objetivo:** Comprobar que Grafana muestra la cola subir y el número de workers aumentar en PE-01.
@@ -226,23 +226,23 @@
   2. Observar como varía las gráficas en Grafana.
 - **Resultado Esperado:** Las gráficas en Grafana se actualizan en tiempo real con el número de workers que se va activando y con la variación de la cola de Redis.
 - **Qué se mide:** Coherencia y sincronización de las gráficas con el estado del sistema.
-- **Evidencia:** 
+- **Evidencia:** eviodencias/PM-02_aumento_cola_workers.png
 
 ## Tabla de Resultados:
 | ID | Prueba | Fecha | Resultado | Medida | Observaciones |
 | --- | --- | --- | --- | --- | --- |
-| PF-01 | /entregas responde con las próximas entregas |  |  |  | - |
-| PF-02 | /resumen responde con titulares |  |  |  | - |
-| PF-03 | /estado responde con datos reales del clúster |  |  |  | - |
+| PF-01 | /entregas responde con las próximas entregas | 09/12/26 | Esperado, se envía sin problemas el listado | Se manda instantáneamente el listado de entregas correctamente  | - |
+| PF-02 | /resumen responde con titulares | 09/12/26 | Esperado, se envía un listado de diversos medios relacionados con la tecnología | Mayor tiempo de espera si es primera vez que se usa en el día, aproximadamente 15 segundos si aún no se empleó, una vez empleado casi instantáneo | - |
+| PF-03 | /estado responde con datos reales del clúster | 09/12/26 | Esperado, se envía un resumen del estado del sistema (número de nodos, trabajos en cola, tareas fallidas y número de workers ) | Se envía casi instantáneamente, los datos se corresponden con el estado real | - |
 | PF-04 | El aviso diario de entregas llega al grupo |  |  |  | - |
-| PE-01 | /estres 200 desde Telegram |  |  |  | - |
-| PE-02 | Carga sostenida con k6 contra el webhook |  |  |  | - |
-| PR-01 | Borrar un pod worker durante una carga |  |  |  | - |
-| PR-02 | Apagar un nodo agente (nodo-4) desde Proxmox | 11/12/26 |  |  | Salen los pods de nodo-4 como Terminating sin desaparecer hasta que se vuelve a encender |
-| PR-03 | Apagar un nodo servidor (nodo-3) |  |  |  |  |
-| PR-04 | Borrar el pod primario de PostgreSQL |  |  |  |  |
-| PR-05 | Borrar el pod de n8n main |  |  |  |  |
-| PR-06 | Reiniciar Redis |  |  |  |  |
+| PE-01 | /estres 200 desde Telegram | 10/12/26 | Esperado, se activan los workers hasta el  máximo de 6 para ayudar a suplir la demanda | El primer worker adicional se activa a los 8 segundos | No se activan uno a uno, se levantan hasta 4 adicionales a la vez desde un inicio|
+| PE-02 | Carga sostenida con k6 contra el webhook | 10/12/26 | Esperado, se tarda menos en procesar las peticiones con el autoescalado KEDA activo que con 1 worker fijo | Con el autoescalado se tarda 1 minuto y 15 segundos y el pico de la cola de Redis es de  63 tareas, con 1 worker fijo 3 minutos y el pico de 170 tareas | - |
+| PR-01 | Borrar un pod worker durante una carga | 10/12/26 | Esperado, otro pod worker toma la tarea de la que se estaba encargando el eliminado | Se completan satisfactoriamente todas las tareas | - |
+| PR-02 | Apagar un nodo agente (nodo-4) desde Proxmox | 11/12/26 | Esperado, los pods  de nodo-4 migran a nodo-5 | Tardan 5 minutos en  migrar  todos los pods al nodo-5 | Salen los pods de nodo-4 como Terminating sin desaparecer hasta que se vuelve a encender |
+| PR-03 | Apagar un nodo servidor (nodo-3) | 11/12/26 | Esperado, el clúster sigue funcionando | Los comandos kubectl siguen respondiendo | - |
+| PR-04 | Borrar el pod primario de PostgreSQL | 10/12/26 | Esperado, el pod réplica toma el rol de primario y el pod eliminado se vuelve a crear con el rol de réplica | Aproximadamente 45 segundos entre la eliminación del pod primario y volver a tener un primario y una réplica | El pod réplica toma automáticamente el rol de primario, tarda unos segundos en volver a crearse el pod eliminado. |
+| PR-05 | Borrar el pod de n8n main | 11/12/26| Esperado, al poco tiempo de eliminarse el pod n8n-main se vuelve a crear automáticamente | Tarda unos 33 segundos en volver a estar en estado Running | - |
+| PR-06 | Reiniciar Redis | 11/12/26 | Esperado, al eliminar el pod de Redis se vuelve a levantar y mantiene la cola que había anteriormente | Se mantienen los trabajos anteriores y se añaden nuevos que hayan llegado mientras se levantaba | - |
 | PR-07 | Restaurar una copia de seguridad (T42, con R4) |  |  |  |  |
-| PM-01 | Al apagar un nodo llega NodoNoDisponible a Telegram y después el "resuelto" |  |  |  | Si se apaga el nodo-6 no llega mensaje porque es el nodo donde está desplegado Alertmanager |
-| PM-02 | Durante PE-01 se ve en Grafana la cola subir y los workers aumentar |  |  |  | - |
+| PM-01 | Al apagar un nodo llega NodoNoDisponible a Telegram y después el "resuelto" | 11/12/26 | Esperado, tiempos de espera cortos para ambos avisos | Aproximadamente 2 minutos hasta el aviso por Telegram de NodoNoDisponible y unos 30 segundos en avisar de que se ha vuelto a levantar | Si se apaga el nodo-6 no llega mensaje porque es el nodo donde está desplegado Alertmanager |
+| PM-02 | Durante PE-01 se ve en Grafana la cola subir y los workers aumentar | 11/12/26 | Esperado, aumenta cola y aumentan los workers | Grafana representa correctamente el estado del sistema | Sacada la evidencia con 2 workers activos porque Grafana tarda en actualizar y si se espera a que salgan los 6 la cola ya sale vacía |
