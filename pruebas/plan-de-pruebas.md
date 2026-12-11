@@ -19,7 +19,7 @@
   5. Revisar el registro de la ejecución en n8n para confirmar qué nodo worker procesó la petición.
 - **Resultado Esperado:** El bot responde en el chat con el listado formateado de las próximas entregas extraídas del calendario ICS de Google Calendar sin errores. Y en n8n la ejecución consta completada por un n8n-worker.
 - **Qué se mide:** El tiempo que tarda el bot en enviar el listado de entregas y si lo envía de forma correcta.
-- **Evidencia:**
+- **Evidencia:** evidencias/PF-01_entregas.png
 
 ### PF-02 - Respuesta del comando /resumen
 - **Objetivo:** Comprobar que el comando resumen responde con los titulares sobre tecnología.
@@ -32,7 +32,7 @@
   5. Revisar el registro de ejecución en n8n para confirmar qué nodo worker procesó la petición.
 - **Resultado Esperado:** El bot responde en el chat con un listado de titulares de noticias relacionadas con el sector tecnológico de distintos medios como Hacker News.
 - **Qué se mide:** El tiempo que tarda el bot en enviar el listado de titulares y si lo envía de forma correcta.
-- **Evidencia:**
+- **Evidencia:** evidencias/PF-02_resumen.png
 
 ### PF-03 - Respuesta del comando /estado
 - **Objetivo:** Comprobar que el comando estado responde con el estado del clúster.
@@ -45,7 +45,7 @@
   5. Revisar el registro de ejecución en n8n para confirmar qué nodo worker procesó la petición.
 - **Resultado Esperado:** El bot responde en el chat con el estado del clúster en ese momento. 
 - **Qué se mide:** El tiempo que tarde el bot en enviar el estado del clúster y si lo enviado se corresponde con el estado real del clúster.
-- **Evidencia:**
+- **Evidencia:** evidencias/PF-03_estado.png
 
 
 ### PF-04 - Envío aviso diario de entregas
@@ -78,7 +78,7 @@
   9. Anotar cuando el número de workers vuelve a 1.
 - **Resultado Esperado:** Activación de workers suficientes para satisfacer la demanda del sistema. Los workers bajan todos a la vez a 1 una vez la cola lleva 1 minuto vacía.
 - **Qué se mide:** Tiempo en el que se activa el primer worker adicional. Número máximo de workers activos simultáneamente. Tiempo de procesamiento de 200 solicitudes. Tiempo en el que el número de workers vuelve a ser 1.
-- **Evidencia:**
+- **Evidencia:** evidencias/PE-01_completadas.png y evidencias/PE-01_grafana_escalado.png
 
 ### PE-02 - Prueba de Carga k6
 - **Objetivo:** Comprobar el comportamiento del bot ante un tráfico de peticiones sostenido contra el webhook de carga con un worker fijo y ver las diferencias con el autoescalado de KEDA.
@@ -86,16 +86,16 @@
 - **Pasos:**
   1. Fijar el número de workers a 1 (Desactivar el autoescalado de KEDA) con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas="1" --overwrite'.
   2. Lanzar la carga en nodo-1 con 'kubectl apply -f pruebas/carga/job-k6.yaml'.
-  3. Esperar 1 minuto a que finalice la carga.
+  3. Esperar 1 minutos a que finalice la carga.
   4. Extraer las métricas con 'kubectl logs job/k6-carga -n etsiibot' y anotar los resultados.
   5. Eliminar el Job.
   6. Esperar a que la cola de Redis vuelva a 0.
   7. Reactivar el autoescalado de KEDA con 'kubectl annotate scaledobject n8n-worker -n etsiibot autoscaling.keda.sh/paused-replicas- --overwrite'.
   8. Repetir los pasos 2, 3 y 4.
   9. Comprobar la diferencia entre ambas métricas.
-- **Resultado Esperado:** Con KEDA la cola se vacía bastante antes que con 1 worker fijo, y el webhook responde sin errores en los dos casos.
+- **Resultado Esperado:** Mejora de rendimiento del sistema una vez que se activa el autoescalado de KEDA. 
 - **Qué se mide:** Respecto a k6, el webhook aguanta el ritmo sin cometer errores. Desde Grafana el tiempo hasta que la cola de Redis vuelve a 0 con un worker frente a con KEDA.
-- **Evidencia:**
+- **Evidencia:** evidencias/PE-02_un_worker.png y evidencias/PE-02_autoescalado_keda.png
 ## 4. Pruebas de Resiliencia (PR)
 
 ### PR-01 - Eliminación de un Worker
@@ -110,7 +110,7 @@
   6. Anotar el número de tareas completadas desde el panel de "Completados y fallidos" de Grafana.
 - **Resultado Esperado:** Un pod worker toma la tarea que estaba ejecutando el worker eliminado, de esta forma no perdemos ejecuciones.
 - **Qué se mide:** El número de ejecuciones lanzadas frente a las completadas.
-- **Evidencia:**
+- **Evidencia:** evidencias/PR-01_eliminacion_worker.png
 
 ### PR-02 - Apagado de un Nodo Agente
 - **Objetivo:** Comprobar como reacciona el sistema al eliminar un nodo agente.
@@ -123,7 +123,7 @@
   5. Anotar cuando se tienen los pods que tenía el nodo-4 en otros nodos.
 - **Resultado Esperado:** Los pods del nodo-4 se reprograman en otros nodos.
 - **Qué se mide:** Tiempo hasta que todos los pods vuelven a estar en estado Running.
-- **Evidencia:**
+- **Evidencia:** evidencias/PR-02_pods_nodo_4.png , evidencias/PR_02_pods_levantados_nodo_5.png , evidencias/PR-02_mensaje_telegram.png
 
 ### PR-03 - Apagado de un Nodo Servidor
 - **Objetivo:** Comprobar que el plano de control K3s sigue disponible y el clúster sigue operativo antes la caída de un nodo servidor.
