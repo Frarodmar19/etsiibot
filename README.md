@@ -50,11 +50,11 @@ Todas con Ubuntu Server 24.04, 3 vCPU, 3 GB de RAM y 20 GB de disco.
 ├── n8n/              Flujos del bot exportados en JSON
 ├── backups/          Copias de seguridad programadas y procedimiento de restauración
 ├── scripts/          importar-flujos.sh y utilidades del repositorio
-├── pruebas/          Plan de pruebas y evidencias
+├── pruebas/          Plan de pruebas, evidencias, guion de la demo y carga con k6
 ├── local/            Entorno de desarrollo local con Docker y Vagrant
-├── docs/             Notas técnicas, planificación y guías de cada rol
+├── docs/             Notas técnicas, manual de operación, planificación y guías de cada rol
 ├── planificacion/    Datos de la planificación (tareas y usuarios)
-└── entregables/      Versiones finales en PDF
+└── entregables/      ZIP de los scripts y versiones finales en PDF
 ```
 
 ## Despliegue
@@ -132,7 +132,11 @@ Además, avisa al grupo cada día a las 9:00 de las entregas de mañana y pasado
 |---|---|
 | [docs/notas-tecnicas.md](docs/notas-tecnicas.md) | Cómo está montado todo, decisiones, problemas y resultados |
 | [backups/restaurar.md](backups/restaurar.md) | Cómo restaurar una copia de seguridad |
+| [docs/runbook.md](docs/runbook.md) | Manual de operación: comandos del día a día y qué hacer ante cada alerta |
 | [pruebas/plan-de-pruebas.md](pruebas/plan-de-pruebas.md) | Pruebas funcionales, de escalado, de resiliencia y de alertas |
+| [pruebas/evidencias/](pruebas/evidencias/) | Capturas de cada prueba |
+| [pruebas/guion-demo.md](pruebas/guion-demo.md) | Guion del vídeo de demostración |
+| [entregables/](entregables/) | ZIP de los scripts y versiones finales para la entrega |
 | [local/README.md](local/README.md) | Entorno de desarrollo local con Docker |
 | [n8n/README.md](n8n/README.md) | Flujos del bot |
 | [monitorizacion/README.md](monitorizacion/README.md) | Dashboards y alertas |
