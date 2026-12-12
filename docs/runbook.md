@@ -187,7 +187,7 @@ cuando se solucionan, como **"✅ Resuelto"**. Están definidas en
 |---|---|---|
 | [N8nNoResponde](#n8nnoresponde) | Crítica | n8n lleva 2 min sin responder |
 | [ColaAcumulada](#colaacumulada) | Aviso | Más de 50 trabajos esperando durante 5 min |
-| [EjecucionesFallidas](#ejecucionesfallidas) | Aviso | En los últimos 15 minutos hay 5 fallos o menos |
+| [EjecucionesFallidas](#ejecucionesfallidas) | Aviso | Más de 5 ejecuciones fallidas en 15 min, durante 5 min |
 | [NodoNoDisponible](#nodonodisponible) | Crítica | Un nodo lleva 2 min sin estar `Ready` |
 
 ### N8nNoResponde
@@ -238,7 +238,7 @@ el "✅ Resuelto".
    - Un problema con la credencial de Telegram: avisar a R1.
 
 **Está resuelto cuando:** las ejecuciones nuevas salen en verde. La alerta se
-resuelve sola cuando pasan 15 minutos sin fallos.
+resuelve sola cuando en los últimos 15 minutos hay 5 fallos o menos.
 
 ### NodoNoDisponible
 
