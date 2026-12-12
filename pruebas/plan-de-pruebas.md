@@ -59,7 +59,7 @@
   5. Ajustar el nodo Schedule Trigger para devolver el valor a las 09:00
 - **Resultado Esperado:** El bot envía de forma automática las entregas programadas para mañana y pasado mañana.
 - **Qué se mide:** Puntualidad del envío del listado y si se corresponde con los registros del Google Calendar
-- **Evidencia:**
+- **Evidencia:** evidencias/PF-04_aviso_diario.png
 
 ## 3. Pruebas de Escalado (PE)
 
@@ -197,7 +197,7 @@
   7. Abrir el chat con el bot de Telegram e introducir algunos comandos para ver que todo funciona correctamente.
 - **Resultado Esperado:** El sistema se restaura al mismo estado que el guardado en la copia de seguridad, volviendo los datos almacenados en PostgreSQL, recuperando el bot su funcionamiento normal.
 - **Qué se mide:** RTO completo del proceso de restauración.
-- **Evidencia:**
+- **Evidencia:** evidencias/PR-07_copias.png, evidencias/PR-07_error_duplicados.png, evidencias/PR-07_estado.png y evidencias/PR-07_flujos.png
   
 ## 5. Pruebas de Monitorización y Alertas (PM)
 
@@ -234,7 +234,7 @@
 | PF-01 | /entregas responde con las próximas entregas | 09/12/26 | Esperado, se envía sin problemas el listado | Se manda instantáneamente el listado de entregas correctamente  | - |
 | PF-02 | /resumen responde con titulares | 09/12/26 | Esperado, se envía un listado de diversos medios relacionados con la tecnología | Mayor tiempo de espera si es primera vez que se usa en el día, aproximadamente 15 segundos si aún no se empleó, una vez empleado casi instantáneo | - |
 | PF-03 | /estado responde con datos reales del clúster | 09/12/26 | Esperado, se envía un resumen del estado del sistema (número de nodos, trabajos en cola, tareas fallidas y número de workers ) | Se envía casi instantáneamente, los datos se corresponden con el estado real | - |
-| PF-04 | El aviso diario de entregas llega al grupo |  |  |  | - |
+| PF-04 | El aviso diario de entregas llega al grupo | 12/12/26 | Esperado, a las 09:00 se envía un aviso con las entregas para los dos días siguientes | El mensaje se envía a las 09:00 con el listado real de eventos de Google Calendar | - |
 | PE-01 | /estres 200 desde Telegram | 10/12/26 | Esperado, se activan los workers hasta el  máximo de 6 para ayudar a suplir la demanda | El primer worker adicional se activa a los 8 segundos | No se activan uno a uno, se levantan hasta 4 adicionales a la vez desde un inicio|
 | PE-02 | Carga sostenida con k6 contra el webhook | 10/12/26 | Esperado, se tarda menos en procesar las peticiones con el autoescalado KEDA activo que con 1 worker fijo | Con el autoescalado se tarda 1 minuto y 15 segundos y el pico de la cola de Redis es de  63 tareas, con 1 worker fijo 3 minutos y el pico de 170 tareas | - |
 | PR-01 | Borrar un pod worker durante una carga | 10/12/26 | Esperado, otro pod worker toma la tarea de la que se estaba encargando el eliminado | Se completan satisfactoriamente todas las tareas | - |
@@ -243,6 +243,6 @@
 | PR-04 | Borrar el pod primario de PostgreSQL | 10/12/26 | Esperado, el pod réplica toma el rol de primario y el pod eliminado se vuelve a crear con el rol de réplica | Aproximadamente 45 segundos entre la eliminación del pod primario y volver a tener un primario y una réplica | El pod réplica toma automáticamente el rol de primario, tarda unos segundos en volver a crearse el pod eliminado. |
 | PR-05 | Borrar el pod de n8n main | 11/12/26| Esperado, al poco tiempo de eliminarse el pod n8n-main se vuelve a crear automáticamente | Tarda unos 33 segundos en volver a estar en estado Running | - |
 | PR-06 | Reiniciar Redis | 11/12/26 | Esperado, al eliminar el pod de Redis se vuelve a levantar y mantiene la cola que había anteriormente | Se mantienen los trabajos anteriores y se añaden nuevos que hayan llegado mientras se levantaba | - |
-| PR-07 | Restaurar una copia de seguridad (T42, con R4) |  |  |  |  |
+| PR-07 | Restaurar una copia de seguridad (T42, con R4) | 12/12/26 | Esperado, se reestablece el sistema con el mismo estado que en el que se encontraba en la copia de seguridad | El RTO es de 5 minutos y 40 segundos | Se pierde únicamente el historial de ejecuciones |
 | PM-01 | Al apagar un nodo llega NodoNoDisponible a Telegram y después el "resuelto" | 11/12/26 | Esperado, tiempos de espera cortos para ambos avisos | Aproximadamente 2 minutos hasta el aviso por Telegram de NodoNoDisponible y otros 2 o 3 minutos en avisar de que se ha vuelto a levantar | Si se apaga el nodo-6 no llega mensaje porque es el nodo donde está desplegado Alertmanager |
 | PM-02 | Durante PE-01 se ve en Grafana la cola subir y los workers aumentar | 11/12/26 | Esperado, aumenta cola y aumentan los workers | Grafana representa correctamente el estado del sistema | Sacada la evidencia con 2 workers activos porque Grafana tarda en actualizar y si se espera a que salgan los 6 la cola ya sale vacía |
