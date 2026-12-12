@@ -187,7 +187,7 @@ cuando se solucionan, como **"✅ Resuelto"**. Están definidas en
 |---|---|---|
 | [N8nNoResponde](#n8nnoresponde) | Crítica | n8n lleva 2 min sin responder |
 | [ColaAcumulada](#colaacumulada) | Aviso | Más de 50 trabajos esperando durante 5 min |
-| [EjecucionesFallidas](#ejecucionesfallidas) | Aviso | Más de 5 ejecuciones fallidas en 15 min |
+| [EjecucionesFallidas](#ejecucionesfallidas) | Aviso | En los últimos 15 minutos hay 5 fallos o menos |
 | [NodoNoDisponible](#nodonodisponible) | Crítica | Un nodo lleva 2 min sin estar `Ready` |
 
 ### N8nNoResponde
