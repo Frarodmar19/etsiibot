@@ -74,5 +74,5 @@ Importante: el disco de las copias solo puede estar montado en un nodo a la vez.
 ## Datos para la memoria
 
 - **RPO** (datos que se pueden perder como máximo): 24 horas, porque la copia es diaria.
-- **RTO** (tiempo de recuperación): <por medir todavia en T42>.
+- **RTO** (tiempo de recuperación): 5 min 40 s (restauración en sí, unos 3-4 min).
 - **Limitación:** las copias están dentro del propio clúster. En producción se enviarían fuera, por ejemplo a un almacenamiento S3.
